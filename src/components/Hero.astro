@@ -1,0 +1,104 @@
+---
+import { site } from '../config';
+---
+
+<section class="hero" id="top">
+  <div class="wrap hero__content">
+    <p class="eyebrow eyebrow--light hero__eyebrow">{site.tagline}</p>
+    <h1 class="hero__title">
+      Furniture with a past.<br />
+      <em>Ready for its next home.</em>
+    </h1>
+    <p class="hero__text">
+      Quality pre-owned pieces, carefully selected, cleaned and restored where needed.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--bronze" href="#collection">Browse the collection</a>
+      <a class="btn btn--ghost-light" href={`sms:${site.phoneRaw}`} data-text-us data-phone={site.phoneRaw}>
+        Text us
+      </a>
+    </div>
+  </div>
+
+  <a class="hero__cue" href="#intro" aria-label="Scroll to content">
+    <span class="hero__cue-line"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: calc(var(--header-height) + 48px) 96px;
+    overflow: hidden;
+    background: var(--color-verdigris);
+    color: var(--color-ivory);
+  }
+
+  .hero__content {
+    position: relative;
+  }
+
+  .hero__title {
+    max-width: 18ch;
+    font-size: clamp(3rem, 8vw, 6.4rem);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .hero__eyebrow {
+    color: var(--color-ivory);
+  }
+
+  .hero__title em {
+    font-style: italic;
+  }
+
+  .hero__text {
+    max-width: 46ch;
+    margin-top: 28px;
+    font-size: 1.08rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 40px;
+  }
+
+  .hero__cue {
+    position: absolute;
+    inset: auto 0 28px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .hero__cue-line {
+    display: block;
+    width: 1px;
+    height: 56px;
+    background: linear-gradient(to bottom, var(--color-ivory), transparent);
+    animation: hero-cue 2.4s var(--ease) infinite;
+  }
+
+  @keyframes hero-cue {
+    0% {
+      opacity: 0;
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    40% {
+      opacity: 1;
+      transform: scaleY(1);
+      transform-origin: top;
+    }
+    100% {
+      opacity: 0;
+      transform: scaleY(1);
+      transform-origin: bottom;
+    }
+  }
+</style>

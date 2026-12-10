@@ -1,0 +1,83 @@
+---
+const steps = [
+  {
+    title: 'Choose a piece',
+    text: 'Browse the collection and pick what you like. Each listing shows the price, size and condition.',
+  },
+  {
+    title: 'Get in touch',
+    text: 'Send an inquiry, text or call us. We will confirm availability, share more photos and reserve the piece for you.',
+  },
+  {
+    title: 'Pick up or deliver',
+    text: 'Collect your piece by appointment, or let us arrange delivery to your door.',
+  },
+] as const;
+---
+
+<section class="section how" id="how-it-works">
+  <div class="wrap">
+    <div class="section__head section__head--center reveal">
+      <p class="eyebrow">How it works</p>
+      <h2 class="title">Simple, <em>from start to finish</em></h2>
+    </div>
+
+    <ol class="how__steps">
+      {
+        steps.map((step, index) => (
+          <li class="how__step reveal">
+            <span class="how__number">{index + 1}</span>
+            <h3 class="how__title">{step.title}</h3>
+            <p class="how__text">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how__steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .how__step {
+    text-align: center;
+  }
+
+  .how__number {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 24px;
+    border: 1px solid var(--color-bronze);
+    border-radius: 50%;
+    color: var(--color-bronze);
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+  }
+
+  .how__title {
+    margin-bottom: 12px;
+    font-size: 1.9rem;
+  }
+
+  .how__text {
+    max-width: 34ch;
+    margin-inline: auto;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 760px) {
+    .how__steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,101 @@
+{
+  "_note": "SAMPLE DATA. Replace each item with a real piece. Put photos in /public/products and set 'image' to the file path, e.g. /products/walnut-credenza.jpg. status: available | reserved | sold. condition: As found | Restored.",
+  "items": [
+    {
+      "id": "leather-sofa",
+      "name": "Tan leather sofa",
+      "category": "Seating",
+      "price": 1450,
+      "material": "Leather, hardwood",
+      "dimensions": "82 W × 34 D × 32 H in",
+      "condition": "Restored",
+      "status": "available",
+      "description": "A low, straight-lined sofa in warm tan leather with a tufted seat and back. The leather has a soft, lived-in tone and the wooden legs keep it light.",
+      "image": "/products/leather-sofa.jpg"
+    },
+    {
+      "id": "accent-armchair",
+      "name": "Tufted accent armchair",
+      "category": "Seating",
+      "price": 420,
+      "material": "Upholstery, wood",
+      "dimensions": "34 W × 35 D × 42 H in",
+      "condition": "As found",
+      "status": "available",
+      "description": "A tall, button-tufted armchair with generous rolled arms. A playful statement piece that is comfortable to settle into.",
+      "image": "/products/accent-armchair.jpg"
+    },
+    {
+      "id": "plywood-chair",
+      "name": "Molded plywood chair",
+      "category": "Seating",
+      "price": 140,
+      "material": "Plywood, wood",
+      "dimensions": "19 W × 20 D × 31 H in",
+      "condition": "As found",
+      "status": "available",
+      "description": "A light chair with a curved plywood seat and back on tapered legs. Easy to move and at home at a desk or dining table.",
+      "image": "/products/plywood-chair.jpg"
+    },
+    {
+      "id": "spindle-chair",
+      "name": "Spindle-back wooden chair",
+      "category": "Seating",
+      "price": 95,
+      "material": "Wood",
+      "dimensions": "17 W × 19 D × 35 H in",
+      "condition": "Restored",
+      "status": "available",
+      "description": "A classic spindle-back chair with a simple, sturdy frame. Works as a dining chair, a desk chair or a spot by the door.",
+      "image": "/products/spindle-chair.jpg"
+    },
+    {
+      "id": "bar-stool",
+      "name": "Wooden bar stool",
+      "category": "Seating",
+      "price": 80,
+      "material": "Wood",
+      "dimensions": "13 W × 13 D × 30 H in",
+      "condition": "As found",
+      "status": "reserved",
+      "description": "A slim wooden stool with a round seat and a footrest. Fits a kitchen counter and tucks away easily.",
+      "image": "/products/bar-stool.jpg"
+    },
+    {
+      "id": "nesting-tables",
+      "name": "Set of nesting tables",
+      "category": "Tables",
+      "price": 260,
+      "material": "Wood",
+      "dimensions": "22 W × 14 D × 22 H in (largest)",
+      "condition": "Restored",
+      "status": "available",
+      "description": "Three tables that slide into one another. Pull them out when you need extra surface and stack them back when you do not.",
+      "image": "/products/nesting-tables.jpg"
+    },
+    {
+      "id": "low-cabinet",
+      "name": "Low wooden cabinet",
+      "category": "Storage",
+      "price": 380,
+      "material": "Wood",
+      "dimensions": "48 W × 16 D × 24 H in",
+      "condition": "As found",
+      "status": "available",
+      "description": "A low cabinet with open shelves and a sliding front. Good for books, records or as a stand under a window.",
+      "image": "/products/low-cabinet.jpg"
+    },
+    {
+      "id": "ceramic-table-lamp",
+      "name": "Vintage ceramic table lamp",
+      "category": "Lighting",
+      "price": 160,
+      "material": "Glazed ceramic",
+      "dimensions": "26 H in",
+      "condition": "As found",
+      "status": "sold",
+      "description": "A glazed ceramic lamp with a textured base and a linen-toned shade. A calm accent for a side table or desk.",
+      "image": "/products/ceramic-table-lamp.jpg"
+    }
+  ]
+}

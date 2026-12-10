@@ -1,0 +1,65 @@
+---
+import InquiryForm from './InquiryForm.astro';
+import { site } from '../config';
+---
+
+<dialog class="dialog" aria-labelledby="inquiry-dialog-title" data-inquiry-dialog>
+  <div class="dialog__panel">
+    <button class="dialog__close" type="button" aria-label="Close" data-dialog-close>×</button>
+
+    <h2 class="dialog__title" id="inquiry-dialog-title" data-dialog-title>Tell us what you’re looking for</h2>
+    <p class="dialog__item" data-dialog-item hidden></p>
+    <p class="dialog__hint" data-dialog-hint>A piece you saw, or something you need for a room.</p>
+
+    <InquiryForm idPrefix="dialog" />
+
+    <p class="dialog__channels">
+      Prefer to talk?{' '}
+      <a href={`sms:${site.phoneRaw}`} data-text-us data-phone={site.phoneRaw}>Text us</a>{' '}
+      or call{' '}
+      <a href={`tel:${site.phoneRaw}`}>{site.phone}</a>
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/inquiry';
+</script>
+
+<style>
+  .dialog {
+    width: min(560px, calc(100% - 24px));
+  }
+
+  .dialog__panel {
+    position: relative;
+    padding: clamp(24px, 5vw, 44px);
+  }
+
+  .dialog__title {
+    margin-bottom: 24px;
+    padding-right: 36px;
+    font-size: 2.1rem;
+  }
+
+  .dialog__item {
+    margin: -14px 0 24px;
+    color: var(--color-verdigris);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-style: italic;
+  }
+
+  .dialog__hint {
+    margin: -14px 0 24px;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+
+  .dialog__channels {
+    margin-top: 20px;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+    text-align: center;
+  }
+</style>

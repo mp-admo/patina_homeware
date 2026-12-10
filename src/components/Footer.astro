@@ -1,0 +1,74 @@
+---
+import Logo from './Logo.astro';
+import { navLinks, site } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <a class="footer__brand" href="#top" aria-label={`${site.name} — back to top`}>
+      <Logo size="md" />
+    </a>
+
+    <nav aria-label="Footer">
+      <ul class="footer__list">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a class="footer__link" href={link.href}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <p class="footer__copy">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: 56px 40px;
+    border-top: 1px solid var(--color-line-light);
+    background: var(--color-deep);
+    color: var(--color-ivory);
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    text-align: center;
+  }
+
+  .footer__brand {
+    text-decoration: none;
+  }
+
+  .footer__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 32px;
+  }
+
+  .footer__link {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .footer__link:hover {
+    color: var(--color-bronze-light);
+  }
+
+  .footer__copy {
+    color: rgb(246 242 234 / 56%);
+    font-size: 0.76rem;
+  }
+</style>

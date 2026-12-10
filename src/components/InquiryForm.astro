@@ -1,0 +1,175 @@
+---
+import { site } from '../config';
+
+interface Props {
+  /** Keeps field ids unique when the form appears more than once on a page. */
+  idPrefix: string;
+  tone?: 'light' | 'dark';
+}
+
+const { idPrefix, tone = 'light' } = Astro.props;
+---
+
+<form
+  class:list={['form', `form--${tone}`]}
+  method="post"
+  data-inquiry-form
+  data-webhook={site.inquiryWebhook}
+  data-email={site.email}
+  data-phone={site.phone}
+  data-state="idle"
+>
+  <input type="hidden" name="item" />
+
+  <!-- Honeypot: people never see it, bots tend to fill it in -->
+  <div class="visually-hidden" aria-hidden="true">
+    <label for={`${idPrefix}-company`}>Company</label>
+    <input id={`${idPrefix}-company`} type="text" name="company" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="form__field">
+    <label class="form__label" for={`${idPrefix}-name`}>Name</label>
+    <input class="form__input" id={`${idPrefix}-name`} type="text" name="name" autocomplete="name" required />
+  </div>
+
+  <div class="form__row">
+    <div class="form__field">
+      <label class="form__label" for={`${idPrefix}-email`}>Email</label>
+      <input class="form__input" id={`${idPrefix}-email`} type="email" name="email" autocomplete="email" />
+    </div>
+    <div class="form__field">
+      <label class="form__label" for={`${idPrefix}-phone`}>Phone</label>
+      <input class="form__input" id={`${idPrefix}-phone`} type="tel" name="phone" autocomplete="tel" />
+    </div>
+  </div>
+  <p class="form__hint">Leave an email or a phone number so we can reply.</p>
+
+  <div class="form__field">
+    <label class="form__label" for={`${idPrefix}-zip`}>ZIP code (for a delivery quote)</label>
+    <input
+      class="form__input"
+      id={`${idPrefix}-zip`}
+      type="text"
+      name="zip"
+      inputmode="numeric"
+      autocomplete="postal-code"
+      pattern="[0-9]{5}(-[0-9]{4})?"
+      title="5-digit ZIP code"
+    />
+  </div>
+
+  <div class="form__field">
+    <label class="form__label" for={`${idPrefix}-message`}>Message</label>
+    <textarea
+      class="form__textarea"
+      id={`${idPrefix}-message`}
+      name="message"
+      rows="4"
+      placeholder="e.g. A dining table for six, solid wood, up to $800"
+      required></textarea>
+  </div>
+
+  <button class:list={['btn', 'form__submit', tone === 'dark' ? 'btn--bronze' : 'btn--solid']} type="submit">
+    Send inquiry
+  </button>
+
+  <p class="form__status" aria-live="polite"></p>
+
+  <div class="form__success" tabindex="-1">
+    <p class="form__success-title">Thank you.</p>
+    <p>Your inquiry is on its way. We will be in touch soon.</p>
+  </div>
+</form>
+
+<style>
+  .form {
+    --form-line: var(--color-line);
+    --form-muted: var(--color-muted);
+    --form-field: #fff;
+
+    display: grid;
+    gap: 18px;
+    text-align: left;
+  }
+
+  .form--dark {
+    --form-line: var(--color-line-light);
+    --form-muted: var(--color-ivory);
+    --form-field: rgb(246 242 234 / 10%);
+  }
+
+  .form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .form__field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .form__label {
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .form__input,
+  .form__textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--form-line);
+    border-radius: 2px;
+    background: var(--form-field);
+  }
+
+  .form__textarea {
+    resize: vertical;
+  }
+
+  .form__hint {
+    margin-top: -8px;
+    color: var(--form-muted);
+    font-size: 0.8rem;
+  }
+
+  .form__submit {
+    width: 100%;
+  }
+
+  .form__status {
+    color: var(--form-muted);
+    font-size: 0.88rem;
+  }
+
+  .form__status:empty {
+    display: none;
+  }
+
+  .form__success {
+    display: none;
+  }
+
+  .form__success-title {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+
+  .form[data-state='sent'] > :not(.form__success) {
+    display: none;
+  }
+
+  .form[data-state='sent'] .form__success {
+    display: block;
+  }
+
+  @media (max-width: 520px) {
+    .form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

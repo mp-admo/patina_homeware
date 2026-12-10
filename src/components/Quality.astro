@@ -1,0 +1,77 @@
+---
+
+const pillars = [
+  {
+    title: 'As found',
+    text: 'Clean, sound and ready to use. Natural wear is part of its character, and we show it clearly in the photos and notes.',
+  },
+  {
+    title: 'Restored',
+    text: 'Repaired, refinished or re-upholstered where it makes the piece better, while keeping what makes it special.',
+  },
+  {
+    title: 'Described in detail',
+    text: 'Dimensions, materials and condition are listed for every piece, and we are happy to send extra photos.',
+  },
+] as const;
+---
+
+<section class="section section--dark quality" id="quality">
+  <div class="wrap quality__inner">
+    <div class="section__head reveal">
+      <p class="eyebrow eyebrow--light">Quality</p>
+      <h2 class="title">Pre-owned, <em>never second-best</em></h2>
+      <p class="lead">
+        Every piece is labelled, so you always know what you are getting.
+      </p>
+    </div>
+
+    <ul class="quality__list">
+      {
+        pillars.map((pillar, index) => (
+          <li class="quality__item reveal">
+            <span class="quality__number">{String(index + 1).padStart(2, '0')}</span>
+            <h3 class="quality__title">{pillar.title}</h3>
+            <p class="quality__text">{pillar.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .quality__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .quality__item {
+    padding-top: 28px;
+    border-top: 1px solid var(--color-line-light);
+  }
+
+  .quality__number {
+    display: block;
+    margin-bottom: 20px;
+    color: var(--color-ivory);
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+  }
+
+  .quality__title {
+    margin-bottom: 12px;
+    font-size: 2rem;
+  }
+
+  .quality__text {
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 760px) {
+    .quality__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

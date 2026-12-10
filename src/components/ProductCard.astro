@@ -1,0 +1,139 @@
+---
+import type { Product } from '../types/product';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+const badge = product.status === 'available' ? product.condition : capitalize(product.status);
+
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+---
+
+<article class:list={['product', `product--${product.status}`]}>
+  <div class="product__media">
+    {
+      product.image ? (
+        <img
+          class="product__image"
+          src={product.image}
+          alt={product.name}
+          width="800"
+          height="1000"
+          loading="lazy"
+        />
+      ) : (
+        <div class="product__placeholder" aria-hidden="true">
+          <span class="product__placeholder-text">Photo coming soon</span>
+        </div>
+      )
+    }
+    <span class:list={['product__badge', `product__badge--${product.status}`]}>{badge}</span>
+  </div>
+
+  <h3 class="product__name">
+    <button class="product__open" type="button" aria-haspopup="dialog" data-product-open={product.id}>
+      {product.name}
+    </button>
+  </h3>
+</article>
+
+<style>
+  .product {
+    position: relative;
+  }
+
+  .product__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--color-ivory-dark);
+  }
+
+  .product__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+
+  .product:hover .product__image {
+    transform: scale(1.04);
+  }
+
+  .product--sold .product__image,
+  .product--sold .product__placeholder {
+    opacity: 0.55;
+  }
+
+  .product__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end start;
+    padding: 20px;
+    background: var(--color-verdigris);
+  }
+
+  .product__placeholder-text {
+    position: relative;
+    color: var(--color-ivory);
+    font-size: 0.64rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .product__badge {
+    position: absolute;
+    inset: 16px auto auto 16px;
+    padding: 7px 12px;
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .product__badge--reserved {
+    background: var(--color-bronze);
+    color: var(--color-deep);
+  }
+
+  .product__badge--sold {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+
+  .product__name {
+    margin-top: 16px;
+    font-size: 1.55rem;
+  }
+
+  .product__open {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+
+  /* Stretches the button over the photo so the whole card is clickable */
+  .product__open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .product__open:focus-visible {
+    outline: none;
+  }
+
+  .product__open:focus-visible::after {
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 3px;
+  }
+</style>

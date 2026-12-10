@@ -1,0 +1,150 @@
+---
+import type { Product } from '../types/product';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+const isSold = product.status === 'sold';
+const price = `$${product.price.toLocaleString('en-US')}`;
+const details = [
+  { label: 'Material', value: product.material },
+  { label: 'Dimensions', value: product.dimensions },
+  { label: 'Condition', value: product.condition },
+];
+---
+
+<dialog
+  class="dialog detail"
+  id={`product-${product.id}`}
+  aria-labelledby={`product-${product.id}-title`}
+  data-product-dialog
+>
+  <button class="dialog__close" type="button" aria-label="Close" data-dialog-close>×</button>
+
+  <div class="detail__layout">
+    {product.image && (
+      <img class="detail__image" src={product.image} alt={product.name} width="800" height="1000" loading="lazy" />
+    )}
+
+    <div class="detail__body">
+      <p class="detail__category">{product.category}</p>
+      <h2 class="detail__title" id={`product-${product.id}-title`}>{product.name}</h2>
+      <p class="detail__price">{price}</p>
+      <p class="detail__description">{product.description}</p>
+
+      <dl class="detail__list">
+        {details.map((item) => (
+          <div class="detail__row">
+            <dt class="detail__label">{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {product.status === 'reserved' && <p class="detail__note">This piece is currently reserved.</p>}
+
+      <button
+        class="btn btn--solid detail__action"
+        type="button"
+        data-inquire
+        data-item={product.name}
+        disabled={isSold}
+      >
+        {isSold ? 'Sold' : 'Inquire'}
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .detail {
+    width: min(960px, calc(100% - 24px));
+  }
+
+  .detail__layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .detail__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .detail__body {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(24px, 4vw, 44px);
+  }
+
+  .detail__category {
+    color: var(--color-bronze);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .detail__title {
+    margin-top: 8px;
+    padding-right: 24px;
+    font-size: 2.1rem;
+  }
+
+  .detail__price {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+  }
+
+  .detail__description {
+    margin-top: 16px;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+
+  .detail__list {
+    margin-top: 24px;
+    margin-bottom: 28px;
+    font-size: 0.88rem;
+  }
+
+  .detail__row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .detail__label {
+    color: var(--color-muted);
+  }
+
+  .detail__note {
+    margin-bottom: 16px;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+  }
+
+  .detail__action {
+    flex: none;
+    margin-top: auto;
+  }
+
+  @media (max-width: 700px) {
+    .detail__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .detail__image {
+      height: auto;
+      aspect-ratio: 4 / 5;
+      max-height: 55dvh;
+    }
+  }
+</style>

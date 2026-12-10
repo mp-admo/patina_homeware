@@ -1,0 +1,62 @@
+---
+import ProductCard from './ProductCard.astro';
+import ProductDialog from './ProductDialog.astro';
+import data from '../data/products.json';
+import type { Product } from '../types/product';
+
+const products = data.items as Product[];
+---
+
+<section class="section collection" id="collection">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <p class="eyebrow">The collection</p>
+      <h2 class="title">New <em>arrivals</em></h2>
+      <p class="lead">
+        Every piece is one of a kind. If something catches your eye, inquire early.
+      </p>
+    </div>
+
+    <ul class="collection__grid">
+      {
+        products.map((product) => (
+          <li class="collection__item reveal">
+            <ProductCard product={product} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  {products.map((product) => <ProductDialog product={product} />)}
+</section>
+
+<script>
+  import '../scripts/product';
+</script>
+
+<style>
+  .collection__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px);
+  }
+
+  @media (max-width: 1100px) {
+    .collection__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 800px) {
+    .collection__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .collection__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

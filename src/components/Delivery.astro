@@ -1,0 +1,72 @@
+---
+const options = [
+  {
+    title: 'Pickup',
+    text: 'Collect your piece by appointment. We share sizes and access notes so you can plan the move.',
+  },
+  {
+    title: 'Delivery',
+    text: 'We can arrange delivery for most pieces. Send us your ZIP code for a quote.',
+  },
+] as const;
+---
+
+<section class="section section--tint delivery" id="delivery">
+  <div class="wrap delivery__inner">
+    <div class="delivery__intro reveal">
+      <p class="eyebrow">Pickup & delivery</p>
+      <h2 class="title">Your piece, <em>safely home</em></h2>
+      <p class="lead">
+        Furniture is heavy and valuable. We handle it with care and plan every move with you.
+      </p>
+    </div>
+
+    <ul class="delivery__options">
+      {
+        options.map((option) => (
+          <li class="delivery__option reveal">
+            <h3 class="delivery__title">{option.title}</h3>
+            <p class="delivery__text">{option.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .delivery__inner {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+
+  .delivery__options {
+    display: grid;
+    gap: 20px;
+  }
+
+  .delivery__option {
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px solid var(--color-line);
+    background: var(--color-ivory);
+  }
+
+  .delivery__title {
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+  }
+
+  .delivery__text {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 860px) {
+    .delivery__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

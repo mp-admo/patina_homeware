@@ -1,0 +1,86 @@
+---
+import InquiryForm from './InquiryForm.astro';
+import { site } from '../config';
+
+const channels = [
+  { label: 'Call', value: site.phone, href: `tel:${site.phoneRaw}` },
+  { label: 'Text', value: site.phone, href: `sms:${site.phoneRaw}`, isText: true },
+  { label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  { label: 'Instagram', value: site.instagramHandle, href: site.instagramUrl },
+  { label: 'Visit', value: site.location },
+  { label: 'Hours', value: site.hours },
+];
+---
+
+<section class="section section--dark contact" id="contact">
+  <div class="wrap contact__inner">
+    <div class="reveal">
+      <div class="section__head">
+        <p class="eyebrow eyebrow--light">Contact</p>
+        <h2 class="title">Find your <em>next piece</em></h2>
+        <p class="lead">Tell us what caught your eye, or what you are looking for.</p>
+      </div>
+
+      <dl class="contact__list">
+        {
+          channels.map((channel) => (
+            <div class="contact__item">
+              <dt class="contact__label">{channel.label}</dt>
+              <dd class="contact__value">
+                {channel.href ? (
+                  <a
+                    href={channel.href}
+                    data-text-us={channel.isText}
+                    data-phone={channel.isText ? site.phoneRaw : undefined}
+                  >
+                    {channel.value}
+                  </a>
+                ) : (
+                  channel.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="contact__form reveal">
+      <InquiryForm idPrefix="contact" tone="dark" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact__inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .contact__item {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-line-light);
+  }
+
+  .contact__label {
+    color: var(--color-ivory);
+    font-size: 0.64rem;
+    letter-spacing: 0.24em;
+    line-height: 2.4;
+    text-transform: uppercase;
+  }
+
+  .contact__value {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 860px) {
+    .contact__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
