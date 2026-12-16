@@ -19,7 +19,7 @@
   --font-ui: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Layout */
-  --wrap-width: 1240px;
+  --wrap-width: 1400px;
   --gutter: clamp(20px, 4vw, 56px);
   --section-space: clamp(72px, 10vw, 136px);
   --header-height: 76px;

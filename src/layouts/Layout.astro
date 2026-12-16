@@ -5,11 +5,14 @@ import { site } from '../config';
 interface Props {
   title?: string;
   description?: string;
+  /** Keeps drafts and prototypes out of search results. */
+  noindex?: boolean;
 }
 
 const {
   title = `${site.name} — ${site.tagline}`,
   description = site.description,
+  noindex = false,
 } = Astro.props;
 ---
 
@@ -21,6 +24,7 @@ const {
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#0f2924" />
     <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

@@ -1,0 +1,130 @@
+---
+import { site } from '../../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="colophon">
+  <div class="wrap">
+    <div class="colophon__columns">
+      <p class="colophon__statement">Luxury doesn’t have to be new.</p>
+
+      <nav class="colophon__column" aria-label="Footer">
+        <h2 class="colophon__heading">Explore</h2>
+        <a class="colophon__link" href="/#collection">The collection</a>
+        <a class="colophon__link" href="/#about">About Patina</a>
+        <button class="colophon__link colophon__button" type="button" data-inquire>Inquire</button>
+      </nav>
+
+      <div class="colophon__column">
+        <h2 class="colophon__heading">Contact</h2>
+        <a class="colophon__link" href={`tel:${site.phoneRaw}`}>{site.phone}</a>
+        <a class="colophon__link" href={`sms:${site.phoneRaw}`} data-text-us data-phone={site.phoneRaw}>Text us</a>
+        <a class="colophon__link" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="colophon__link" href={site.instagramUrl}>Instagram</a>
+      </div>
+
+      <div class="colophon__column">
+        <h2 class="colophon__heading">Visit</h2>
+        <p>Boston, Massachusetts</p>
+        <p>{site.hours}</p>
+      </div>
+    </div>
+
+    <p class="colophon__wordmark" aria-hidden="true">PATINA</p>
+
+    <div class="colophon__bottom">
+      <p>© {year} {site.name}</p>
+      <p>Curated premium furniture</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .colophon {
+    padding-block: clamp(56px, 7vw, 96px) 32px;
+    background: var(--color-verdigris);
+    color: var(--color-ivory);
+  }
+
+  .colophon__columns {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.2fr 1fr;
+    gap: 40px 32px;
+  }
+
+  .colophon__statement {
+    max-width: 14ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+    line-height: 1.12;
+  }
+
+  .colophon__column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.86rem;
+  }
+
+  .colophon__heading {
+    margin-bottom: 8px;
+    font-family: var(--font-ui);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .colophon__link {
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .colophon__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .colophon__button {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .colophon__link:focus-visible {
+    outline-color: var(--color-ivory);
+  }
+
+  .colophon__wordmark {
+    margin-top: clamp(56px, 8vw, 112px);
+    font-family: var(--font-display);
+    /* Scales with the screen and stops growing once the content reaches full width */
+    font-size: min(24vw, 21rem);
+    line-height: 0.8;
+    text-align: center;
+  }
+
+  .colophon__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line-light);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+  }
+
+  @media (max-width: 860px) {
+    .colophon__columns {
+      grid-template-columns: auto 1fr;
+    }
+
+    .colophon__statement {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

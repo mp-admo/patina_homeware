@@ -1,34 +1,208 @@
 ---
+/** Prototype: the new positioning and three gallery options to choose from. */
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import Intro from '../components/Intro.astro';
-import Collection from '../components/Collection.astro';
-import Categories from '../components/Categories.astro';
-import Quality from '../components/Quality.astro';
-import HowItWorks from '../components/HowItWorks.astro';
-import Delivery from '../components/Delivery.astro';
-import About from '../components/About.astro';
-import Faq from '../components/Faq.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+import TopBar from '../components/gallery/TopBar.astro';
+import GalleryFeed from '../components/gallery/GalleryFeed.astro';
+import GalleryCatalog from '../components/gallery/GalleryCatalog.astro';
+import GalleryExhibition from '../components/gallery/GalleryExhibition.astro';
 import InquiryDialog from '../components/InquiryDialog.astro';
+import SiteFooter from '../components/gallery/SiteFooter.astro';
+
+const views = [
+  { id: '1', label: '1 · Feed', Gallery: GalleryFeed },
+  { id: '2', label: '2 · Catalogue', Gallery: GalleryCatalog },
+  { id: '3', label: '3 · Exhibition', Gallery: GalleryExhibition },
+];
+
+const principles = [
+  { title: 'Curated selection', text: 'Each piece is chosen for its craftsmanship, materials, design and character.' },
+  { title: 'Honest condition', text: 'Condition and history are described openly, including the marks time has left.' },
+  { title: 'Interiors of your own', text: 'An alternative to mass production, for rooms that do not look like everyone else’s.' },
+];
 ---
 
-<Layout>
-  <Header />
-  <main>
-    <Hero />
-    <Intro />
-    <Collection />
-    <Categories />
-    <Quality />
-    <HowItWorks />
-    <Delivery />
-    <About />
-    <Faq />
-    <Contact />
+<Layout title="Patina Homeware — Curated premium furniture" noindex>
+  <TopBar />
+
+  <main class="home">
+    <section class="home__intro wrap">
+      <p class="home__eyebrow">Curated premium furniture · Boston</p>
+      <h1 class="home__title">Luxury doesn’t have to be new.</h1>
+      <p class="home__text">
+        Vintage, designer and well-made furniture, ready for a second life. We believe the value of a piece is not
+        in how new it is, but in how it was made and how long it will last.
+      </p>
+    </section>
+
+    <section class="home__gallery" id="collection" aria-labelledby="collection-title" data-gallery data-view="1">
+      <div class="wrap">
+        <div class="home__bar">
+          <h2 class="home__heading" id="collection-title">The collection</h2>
+          <div class="home__switch" role="group" aria-label="Gallery layout">
+            {views.map((view) => (
+              <button class="home__option" type="button" data-view-button={view.id} aria-pressed={view.id === '1'}>
+                {view.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {views.map(({ id, Gallery }) => (
+          <div data-view-panel={id} hidden={id !== '1'}>
+            <Gallery />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="home__about wrap" id="about">
+      <p class="home__statement">Patina is what time adds to good things.</p>
+      <ul class="home__principles">
+        {principles.map((item) => (
+          <li>
+            <h3 class="home__principle">{item.title}</h3>
+            <p class="home__note">{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   </main>
-  <Footer />
+
+  <SiteFooter />
+
   <InquiryDialog />
 </Layout>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view-button]');
+
+  function show(view: string): void {
+    if (!gallery) return;
+    gallery.dataset.view = view;
+    gallery.querySelectorAll<HTMLElement>('[data-view-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.viewPanel !== view;
+    });
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.viewButton === view)));
+    // Keep the choice in the address, so a link or "back" opens the same option.
+    history.replaceState(null, '', `?view=${view}${location.hash}`);
+  }
+
+  buttons.forEach((button) => button.addEventListener('click', () => show(button.dataset.viewButton ?? '1')));
+
+  const requested = new URLSearchParams(location.search).get('view');
+  if (requested && ['1', '2', '3'].includes(requested)) show(requested);
+</script>
+
+<style>
+  .home {
+    background: #fbfaf8;
+  }
+
+  .home__intro {
+    padding-block: clamp(56px, 9vw, 120px);
+    text-align: center;
+  }
+
+  .home__eyebrow {
+    color: #77756f;
+    font-size: 0.68rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  .home__title {
+    margin-top: 20px;
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    text-wrap: balance;
+  }
+
+  .home__text {
+    max-width: 56ch;
+    margin: 24px auto 0;
+    color: #5c5a55;
+  }
+
+  .home__gallery {
+    padding-bottom: clamp(72px, 10vw, 136px);
+  }
+
+  .home__gallery[data-view='3'] {
+    padding-top: 1px;
+    background: #090908;
+    color: #fff;
+  }
+
+  .home__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-block: 24px 40px;
+  }
+
+  .home__heading {
+    font-size: 1.6rem;
+  }
+
+  .home__switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+
+  .home__option {
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .home__option[aria-pressed='true'] {
+    border-bottom-color: currentColor;
+    opacity: 1;
+  }
+
+  .home__about {
+    padding-block: clamp(72px, 10vw, 136px);
+  }
+
+  .home__statement {
+    max-width: 20ch;
+    margin-inline: auto;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .home__principles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-top: 72px;
+  }
+
+  .home__principle {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+    font-size: 1.4rem;
+  }
+
+  .home__note {
+    margin-top: 8px;
+    color: #5c5a55;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 760px) {
+    .home__principles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

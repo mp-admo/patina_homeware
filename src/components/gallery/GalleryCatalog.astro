@@ -1,0 +1,61 @@
+---
+/** Option 2: large photos with a quiet caption underneath. */
+import Placeholder from './Placeholder.astro';
+import { pieces } from '../../data/gallery';
+---
+
+<ul class="catalog">
+  {
+    pieces.map((item, index) => (
+      <li>
+        <a class="catalog__link" href={`/collection/${item.id}`}>
+          <Placeholder src={item.image} tone={index} />
+          <span class="catalog__name">{item.name}</span>
+          <span class="catalog__meta">
+            {item.material}
+            {item.sold && <span class="catalog__sold"> · Sold</span>}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .catalog {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 56px 32px;
+  }
+
+  .catalog__link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .catalog__name {
+    display: block;
+    margin-top: 18px;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .catalog__meta {
+    display: block;
+    color: #77756f;
+    font-size: 0.8rem;
+  }
+
+  .catalog__sold {
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 800px) {
+    .catalog {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px 8px;
+    }
+  }
+</style>

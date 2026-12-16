@@ -1,0 +1,77 @@
+---
+/** Option 1: a tight Instagram-like grid, captions appear on hover. */
+import Placeholder from './Placeholder.astro';
+import { pieces } from '../../data/gallery';
+---
+
+<ul class="feed">
+  {
+    pieces.map((item, index) => (
+      <li>
+        <a class="feed__link" href={`/collection/${item.id}`} aria-label={item.name}>
+          <Placeholder src={item.image} tone={index} />
+          <span class="feed__caption">
+            <span class="feed__name">{item.name}</span>
+            <span>{item.material}</span>
+          </span>
+          {item.sold && <span class="feed__sold">Sold</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .feed {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    max-width: var(--wrap-width);
+    margin-inline: auto;
+  }
+
+  .feed__link {
+    position: relative;
+    display: block;
+    text-decoration: none;
+  }
+
+  .feed__caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px;
+    background: rgb(20 20 18 / 55%);
+    color: #fff;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+
+  .feed__name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+  }
+
+  .feed__sold {
+    position: absolute;
+    inset: 12px 12px auto auto;
+    padding: 5px 9px;
+    background: #fbfaf8;
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .feed__link:focus-visible .feed__caption {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .feed__link:hover .feed__caption {
+      opacity: 1;
+    }
+  }
+</style>

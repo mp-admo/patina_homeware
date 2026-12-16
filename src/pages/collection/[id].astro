@@ -1,0 +1,195 @@
+---
+/** Prototype of a piece page: every piece has its own link to share. */
+import Layout from '../../layouts/Layout.astro';
+import TopBar from '../../components/gallery/TopBar.astro';
+import Placeholder from '../../components/gallery/Placeholder.astro';
+import InquiryDialog from '../../components/InquiryDialog.astro';
+import SiteFooter from '../../components/gallery/SiteFooter.astro';
+import { pieces, type Piece } from '../../data/gallery';
+
+export function getStaticPaths() {
+  return pieces.map((piece) => ({ params: { id: piece.id }, props: { piece } }));
+}
+
+interface Props {
+  piece: Piece;
+}
+
+const { piece } = Astro.props;
+
+const shots = ['Front', 'Three-quarter', 'Material detail', 'Condition'];
+const details = [
+  { label: 'Condition', value: piece.condition },
+  { label: 'Material', value: piece.material },
+  { label: 'Dimensions', value: piece.dimensions },
+  { label: 'Category', value: piece.category },
+];
+---
+
+<Layout title={`${piece.name} — Patina Homeware`} description={piece.story} noindex>
+  <TopBar />
+
+  <main class="piece wrap">
+    <a class="piece__back" href="/#collection" data-back>← The collection</a>
+
+    <div class="piece__layout">
+      <ul class="piece__photos">
+        {shots.map((shot, index) => (
+          <li>
+            {index === 0 && piece.image ? (
+              <Placeholder src={piece.image} alt={piece.name} />
+            ) : (
+              <Placeholder label={shot} tone={index} />
+            )}
+          </li>
+        ))}
+      </ul>
+
+      <div class="piece__info">
+        <h1 class="piece__name">{piece.name}</h1>
+        <p class="piece__price">{piece.sold ? 'Sold' : piece.price ? `$${piece.price.toLocaleString('en-US')}` : 'Price on request'}</p>
+        <p class="piece__story">{piece.story}</p>
+
+        <dl class="piece__list">
+          {details.map((item) => (
+            <div class="piece__row">
+              <dt class="piece__label">{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {piece.sold ? (
+          <form class="piece__subscribe" data-subscribe>
+            <p>This piece has found a home. Hear about new arrivals first.</p>
+            <label class="visually-hidden" for="subscribe-email">Email</label>
+            <input class="piece__input" id="subscribe-email" type="email" placeholder="Your email" autocomplete="email" required />
+            <button class="btn btn--solid" type="submit">Notify me</button>
+            <p class="piece__status" aria-live="polite" />
+          </form>
+        ) : (
+          <button class="btn btn--solid" type="button" data-inquire data-item={piece.name}>
+            Inquire about this piece
+          </button>
+        )}
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+
+  <InquiryDialog />
+</Layout>
+
+<script>
+  // Return to the same gallery option the visitor came from.
+  const back = document.querySelector<HTMLAnchorElement>('[data-back]');
+  back?.addEventListener('click', (event) => {
+    if (!document.referrer || new URL(document.referrer).pathname !== '/') return;
+    event.preventDefault();
+    history.back();
+  });
+
+  // Prototype only: no mailing service is connected yet.
+  const form = document.querySelector<HTMLFormElement>('[data-subscribe]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const status = form.querySelector<HTMLElement>('.piece__status');
+    if (status) status.textContent = 'Prototype: subscriptions are not connected yet, nothing was saved.';
+  });
+</script>
+
+<style>
+  :global(body) {
+    background: #fbfaf8;
+  }
+
+  .piece {
+    padding-block: 24px 96px;
+  }
+
+  .piece__back {
+    display: inline-block;
+    padding-block: 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .piece__layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(24px, 5vw, 80px);
+    align-items: start;
+    margin-top: 16px;
+  }
+
+  .piece__photos {
+    display: grid;
+    gap: 12px;
+  }
+
+  .piece__info {
+    position: sticky;
+    top: 32px;
+  }
+
+  .piece__name {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .piece__price {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+  }
+
+  .piece__story {
+    margin-top: 24px;
+  }
+
+  .piece__list {
+    margin-block: 32px;
+    font-size: 0.88rem;
+  }
+
+  .piece__row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .piece__label {
+    color: #77756f;
+  }
+
+  .piece__subscribe {
+    display: grid;
+    gap: 12px;
+  }
+
+  .piece__input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--color-line);
+    background: #fff;
+  }
+
+  .piece__status {
+    color: #77756f;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 800px) {
+    .piece__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .piece__info {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import Logo from '../Logo.astro';
+---
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="topbar__brand" href="/" aria-label="Patina Homeware, collection"><Logo size="sm" /></a>
+    <button class="topbar__action" type="button" data-inquire>Inquire</button>
+  </div>
+</header>
+
+<style>
+  .topbar {
+    border-bottom: 1px solid var(--color-line);
+    background: #fbfaf8;
+  }
+
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height);
+  }
+
+  .topbar__brand {
+    text-decoration: none;
+  }
+
+  .topbar__action {
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+</style>
