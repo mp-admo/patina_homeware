@@ -18,7 +18,7 @@ const dialog = document.querySelector<HTMLDialogElement>('[data-inquiry-dialog]'
 
 function smsHref(phone: string, item?: string): string {
   const message = item
-    ? `Hi Patina, I'm interested in the ${item}. Is it still available?`
+    ? `Hi Patina, I'm interested in ${item}. Could you tell me more?`
     : "Hi Patina, I'm looking for ";
   return `sms:${phone}?&body=${encodeURIComponent(message)}`;
 }
@@ -48,7 +48,7 @@ function setState(form: HTMLFormElement, state: 'idle' | 'sending' | 'sent' | 'e
   if (submit) submit.disabled = state === 'sending';
 }
 
-function openDialog(item = ''): void {
+function openDialog(item = '', fromFinds = false): void {
   if (!dialog) return;
 
   const title = dialog.querySelector<HTMLElement>('[data-dialog-title]');
@@ -59,7 +59,7 @@ function openDialog(item = ''): void {
   const copy = item ? COPY.item : COPY.general;
   const hint = dialog.querySelector<HTMLElement>('[data-dialog-hint]');
 
-  if (title) title.textContent = copy.title;
+  if (title) title.textContent = fromFinds ? 'Inquire about my finds' : copy.title;
   if (hint) hint.hidden = Boolean(item);
   if (label) {
     label.textContent = item;
@@ -137,7 +137,7 @@ document.querySelectorAll<HTMLFormElement>('[data-inquiry-form]').forEach((form)
 
 document.addEventListener('click', (event) => {
   const trigger = (event.target as Element).closest<HTMLElement>('[data-inquire]');
-  if (trigger) openDialog(trigger.dataset.item);
+  if (trigger) openDialog(trigger.dataset.item, trigger.hasAttribute('data-finds-inquiry'));
 });
 
 if (dialog) enableDialogClose(dialog);

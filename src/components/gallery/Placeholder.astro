@@ -1,20 +1,19 @@
 ---
-/** A photo in the 4:5 frame, or a grey stand-in while it has not been shot yet. */
+/** A photo at its intrinsic proportions, or a grey stand-in while it has not been shot yet. */
 interface Props {
   src?: string;
   alt?: string;
   label?: string;
-  tone?: number;
 }
 
-const { src, alt = '', label, tone = 0 } = Astro.props;
+const { src, alt = '', label } = Astro.props;
 ---
 
 {
   src ? (
-    <img class="placeholder placeholder__image" src={src} alt={alt} width="1000" height="1250" loading="lazy" />
+    <img class="placeholder placeholder__image" src={src} alt={alt} loading="lazy" />
   ) : (
-    <span class:list={['placeholder', `placeholder--${tone % 3}`]} role="img" aria-label={label ?? 'Photo placeholder'}>
+    <span class="placeholder" role="img" aria-label={label ?? 'Photo placeholder'}>
       {label && <span class="placeholder__label">{label}</span>}
     </span>
   )
@@ -26,25 +25,22 @@ const { src, alt = '', label, tone = 0 } = Astro.props;
     place-items: center;
     width: 100%;
     aspect-ratio: 4 / 5;
-    background: #e4e3e0;
+  }
+
+  span.placeholder {
+    background: var(--color-card);
   }
 
   .placeholder__image {
+    display: block;
+    aspect-ratio: auto;
+    width: 100%;
     height: auto;
-    object-fit: cover;
-  }
-
-  .placeholder--1 {
-    background: #dcdbd8;
-  }
-
-  .placeholder--2 {
-    background: #d4d3d0;
   }
 
   .placeholder__label {
-    color: #77756f;
-    font-size: 0.64rem;
+    color: var(--color-text-muted);
+    font-size: 1.024rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
   }

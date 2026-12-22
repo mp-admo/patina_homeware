@@ -1,21 +1,21 @@
 ---
 /** Option 2: large photos with a quiet caption underneath. */
 import Placeholder from './Placeholder.astro';
-import { pieces } from '../../data/gallery';
+import { examplePieces as pieces } from '../../data/gallery';
 ---
 
 <ul class="catalog">
   {
-    pieces.map((item, index) => (
+    pieces.map((item) => (
       <li>
-        <a class="catalog__link" href={`/collection/${item.id}`}>
-          <Placeholder src={item.image} tone={index} />
+        <div class="catalog__card">
+          <Placeholder src={item.image} />
           <span class="catalog__name">{item.name}</span>
           <span class="catalog__meta">
             {item.material}
             {item.sold && <span class="catalog__sold"> · Sold</span>}
           </span>
-        </a>
+        </div>
       </li>
     ))
   }
@@ -28,7 +28,7 @@ import { pieces } from '../../data/gallery';
     gap: 56px 32px;
   }
 
-  .catalog__link {
+  .catalog__card {
     display: block;
     text-align: center;
     text-decoration: none;
@@ -37,15 +37,15 @@ import { pieces } from '../../data/gallery';
   .catalog__name {
     display: block;
     margin-top: 18px;
-    font-size: 0.78rem;
+    font-size: 1.248rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .catalog__meta {
     display: block;
-    color: #77756f;
-    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    font-size: 1.28rem;
   }
 
   .catalog__sold {

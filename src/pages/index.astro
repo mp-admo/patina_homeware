@@ -2,17 +2,9 @@
 /** Prototype: the new positioning and three gallery options to choose from. */
 import Layout from '../layouts/Layout.astro';
 import TopBar from '../components/gallery/TopBar.astro';
-import GalleryFeed from '../components/gallery/GalleryFeed.astro';
-import GalleryCatalog from '../components/gallery/GalleryCatalog.astro';
-import GalleryExhibition from '../components/gallery/GalleryExhibition.astro';
-import InquiryDialog from '../components/InquiryDialog.astro';
 import SiteFooter from '../components/gallery/SiteFooter.astro';
-
-const views = [
-  { id: '1', label: '1 · Feed', Gallery: GalleryFeed },
-  { id: '2', label: '2 · Catalogue', Gallery: GalleryCatalog },
-  { id: '3', label: '3 · Exhibition', Gallery: GalleryExhibition },
-];
+import PatinaMark from '../components/PatinaMark.astro';
+import Collection from '../components/Collection.astro';
 
 const principles = [
   { title: 'Curated selection', text: 'Each piece is chosen for its craftsmanship, materials, design and character.' },
@@ -25,42 +17,49 @@ const principles = [
   <TopBar />
 
   <main class="home">
-    <section class="home__intro wrap">
-      <p class="home__eyebrow">Curated premium furniture · Boston</p>
-      <h1 class="home__title">Luxury doesn’t have to be new.</h1>
-      <p class="home__text">
-        Vintage, designer and well-made furniture, ready for a second life. We believe the value of a piece is not
-        in how new it is, but in how it was made and how long it will last.
-      </p>
-    </section>
-
-    <section class="home__gallery" id="collection" aria-labelledby="collection-title" data-gallery data-view="1">
-      <div class="wrap">
-        <div class="home__bar">
-          <h2 class="home__heading" id="collection-title">The collection</h2>
-          <div class="home__switch" role="group" aria-label="Gallery layout">
-            {views.map((view) => (
-              <button class="home__option" type="button" data-view-button={view.id} aria-pressed={view.id === '1'}>
-                {view.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {views.map(({ id, Gallery }) => (
-          <div data-view-panel={id} hidden={id !== '1'}>
-            <Gallery />
-          </div>
-        ))}
+    <section class="home__hero wrap" aria-labelledby="hero-title">
+      <div class="home__hero-content">
+        <p class="home__brand">Patina</p>
+        <h1 class="home__title" id="hero-title">Design worth keeping.</h1>
+        <p class="home__subtitle">Curated pre-owned designer furniture.</p>
+        <a class="home__cta" href="#collection">
+          <svg class="home__cta-star" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path
+              d="M9 1.875C10.05 6 12 7.95 16.125 9C12 10.05 10.05 12 9 16.125C7.95 12 6 10.05 1.875 9C6 7.95 7.95 6 9 1.875Z"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Explore the collection</span>
+        </a>
       </div>
+      <PatinaMark />
     </section>
 
-    <section class="home__about wrap" id="about">
-      <p class="home__statement">Patina is what time adds to good things.</p>
+    <Collection />
+
+    <hr class="home__divider" />
+
+    <section class="home__about wrap" id="about" aria-labelledby="about-title">
+      <p class="home__about-tag section-tag">Our approach</p>
+      <h2 id="about-title">Patina is what time adds to good things.</h2>
       <ul class="home__principles">
         {principles.map((item) => (
           <li>
-            <h3 class="home__principle">{item.title}</h3>
+            <h3 class="home__principle">
+              <svg class="home__principle-star" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path
+                  d="M9 1.875C10.05 6 12 7.95 16.125 9C12 10.05 10.05 12 9 16.125C7.95 12 6 10.05 1.875 9C6 7.95 7.95 6 9 1.875Z"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{item.title}</span>
+            </h3>
             <p class="home__note">{item.text}</p>
           </li>
         ))}
@@ -70,115 +69,128 @@ const principles = [
 
   <SiteFooter />
 
-  <InquiryDialog />
 </Layout>
-
-<script>
-  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view-button]');
-
-  function show(view: string): void {
-    if (!gallery) return;
-    gallery.dataset.view = view;
-    gallery.querySelectorAll<HTMLElement>('[data-view-panel]').forEach((panel) => {
-      panel.hidden = panel.dataset.viewPanel !== view;
-    });
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.viewButton === view)));
-    // Keep the choice in the address, so a link or "back" opens the same option.
-    history.replaceState(null, '', `?view=${view}${location.hash}`);
-  }
-
-  buttons.forEach((button) => button.addEventListener('click', () => show(button.dataset.viewButton ?? '1')));
-
-  const requested = new URLSearchParams(location.search).get('view');
-  if (requested && ['1', '2', '3'].includes(requested)) show(requested);
-</script>
 
 <style>
   .home {
-    background: #fbfaf8;
+    --wrap-width: 144rem;
+    --gutter: calc(2rem + clamp(0.4rem, 1vw, 2rem));
   }
 
-  .home__intro {
-    padding-block: clamp(56px, 9vw, 120px);
-    text-align: center;
+  .home__divider {
+    margin: 0;
+    border: 0;
+    border-top: 0.1rem solid var(--color-line);
   }
 
-  .home__eyebrow {
-    color: #77756f;
-    font-size: 0.68rem;
-    letter-spacing: 0.26em;
+  .home__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8rem;
+    padding-block: 14rem;
+    color: var(--color-text);
+  }
+
+  .home__brand {
+    margin-bottom: 4.6rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-p1);
+    font-weight: 400;
+    letter-spacing: 0.8rem;
+    line-height: 1;
     text-transform: uppercase;
   }
 
   .home__title {
-    margin-top: 20px;
-    font-size: clamp(2.6rem, 6vw, 4.8rem);
-    text-wrap: balance;
+    margin: 0;
+    letter-spacing: -0.048rem;
+    line-height: 1;
   }
 
-  .home__text {
-    max-width: 56ch;
-    margin: 24px auto 0;
-    color: #5c5a55;
+  .home__subtitle {
+    margin-top: 4rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--text-lead);
+    font-weight: 400;
+    line-height: 1.5;
   }
 
-  .home__gallery {
-    padding-bottom: clamp(72px, 10vw, 136px);
-  }
-
-  .home__gallery[data-view='3'] {
-    padding-top: 1px;
-    background: #090908;
-    color: #fff;
-  }
-
-  .home__bar {
-    display: flex;
-    flex-wrap: wrap;
+  .home__cta {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px 32px;
-    margin-block: 24px 40px;
+    gap: 1rem;
+    margin-top: 4rem;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: var(--text-lead);
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: underline;
+    text-decoration-thickness: 0.1rem;
+    text-underline-offset: 0.3rem;
   }
 
-  .home__heading {
-    font-size: 1.6rem;
+  .home__cta-star {
+    width: 1.8rem;
+    height: 1.8rem;
+    flex: none;
   }
 
-  .home__switch {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 24px;
+  @media (max-width: 70rem) {
+    .home__hero {
+      grid-template-columns: 1fr;
+      gap: 8rem;
+    }
   }
 
-  .home__option {
-    padding: 10px 0;
-    border: 0;
-    border-bottom: 1px solid transparent;
-    background: none;
-    font-size: 0.68rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    opacity: 0.55;
-  }
+  @media (max-width: 48rem) {
+    .home__hero {
+      gap: 4.6rem;
+      padding-block: 6rem 8rem;
+    }
 
-  .home__option[aria-pressed='true'] {
-    border-bottom-color: currentColor;
-    opacity: 1;
+    .home__brand {
+      margin-bottom: 3.2rem;
+      font-size: var(--text-p2);
+      letter-spacing: 0.6rem;
+    }
+
+    .home__title {
+      line-height: 1.05;
+    }
+
+    .home__subtitle {
+      margin-top: 3.2rem;
+    }
+
+    .home__cta {
+      gap: 0.8rem;
+      margin-top: 3.2rem;
+    }
+
+    .home__cta-star {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
   }
 
   .home__about {
     padding-block: clamp(72px, 10vw, 136px);
   }
 
-  .home__statement {
-    max-width: 20ch;
-    margin-inline: auto;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.2rem);
-    line-height: 1.15;
-    text-align: center;
+  .home__about-tag {
+    display: flex;
+    align-items: center;
+    gap: 2.2rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .home__about-tag::before {
+    content: '';
+    width: 3.6rem;
+    border-top: 0.1rem solid currentColor;
   }
 
   .home__principles {
@@ -189,20 +201,51 @@ const principles = [
   }
 
   .home__principle {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
     padding-top: 20px;
     border-top: 1px solid var(--color-line);
-    font-size: 1.4rem;
+    font-size: var(--text-h4);
+  }
+
+  .home__principle-star {
+    flex: none;
+    width: 1.4rem;
+    height: 1.4rem;
   }
 
   .home__note {
     margin-top: 8px;
-    color: #5c5a55;
-    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-p2);
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 48rem) {
+    .home__about {
+      padding-block: 5.6rem;
+    }
+
+    .home__about h2 {
+      text-wrap: pretty;
+    }
+
+    .home__about-tag {
+      gap: 1.4rem;
+    }
+
+    .home__about-tag::before {
+      width: 2.4rem;
+    }
+
     .home__principles {
       grid-template-columns: 1fr;
+      gap: 2.4rem;
+      margin-top: 3.2rem;
+    }
+
+    .home__principle {
+      padding-top: 1.6rem;
     }
   }
 </style>

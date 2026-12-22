@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patina — The Patina Mark</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f7;color:#17221e;font:14px Arial,sans-serif}
+header{height:clamp(58px,5vw,86px);display:flex;align-items:center;padding:0 8.33%;border-bottom:1px solid #deded9;justify-content:space-between}
+.logo{font:clamp(18px,1.36vw,25px) 'Times New Roman',serif;letter-spacing:.035em}
+.logo span{font:300 .74em Arial;color:#838680;letter-spacing:.09em;border-left:1px solid #9b9c95;padding-left:.65em;margin-left:.5em}
+nav{font-size:clamp(10px,.74vw,14px);letter-spacing:.18em;display:flex;gap:3vw;align-items:center}
+main{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 8.33%;min-height:82vh}
+article{z-index:1;pointer-events:none}
+small{font-size:clamp(12px,1vw,20px);letter-spacing:.45em}
+h1{font:400 3.94vw/1.08 'Times New Roman',serif;letter-spacing:-.042em;margin:.78em 0 .65em;white-space:nowrap;color:#141613}
+p,.link{font-size:clamp(15px,1.23vw,24px);letter-spacing:-.025em}
+p{color:#696d68;margin:0 0 2.4em}.link{border-bottom:1px solid;padding-bottom:3px}
+figure{margin:0;position:relative;display:grid;place-items:center}
+canvas{width:min(38vw,65vh);aspect-ratio:1;display:block;touch-action:none;position:relative}
+figure:before{content:'';position:absolute;width:55%;height:7%;bottom:1%;background:radial-gradient(ellipse,#37332730,transparent 69%);filter:blur(6px)}
+button{border:none;color:#65716b;background:none;position:fixed;right:2%;bottom:2%;font-size:16px;cursor:pointer;width:44px;height:44px}
+@media(max-width:700px){header{padding:0 6%}nav span{display:none}main{display:flex;flex-direction:column;align-items:start;padding:9vh 7% 0;gap:3vh}h1{font-size:8.6vw}p{margin-bottom:1.6em}figure{align-self:center}canvas{width:min(84vw,46vh)}}
+body.solo{background:transparent}body.solo header,body.solo article,body.solo button{display:none}body.solo main{display:grid;grid-template-columns:1fr;min-height:100vh;padding:0}body.solo canvas{width:100vmin}body.solo figure{width:100vmin;margin:auto}
+</style>
+<header><div class="logo">PATINA<span>HOMEWARE</span></div><nav><span>COLLECTION</span><span>ABOUT US</span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.6"/><circle cx="18" cy="6" r=".7"/></svg></nav></header>
+<main><article><small>PATINA</small><h1>Design worth keeping.</h1><p>Curated pre-owned designer furniture.</p><span class="link">Explore the collection</span> ↗</article><figure><canvas width="720" height="720" tabindex="0" aria-label="Polish the copper star with your pointer or press Enter"></canvas></figure></main><button aria-label="Pause rotation">Ⅱ</button>
+<script>
+if(location.hash==='#mark')document.body.className='solo';
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),N=640,H=N/2,S=360;
+const tile=document.createElement('canvas');tile.width=tile.height=N;
+const tc=tile.getContext('2d'),im=tc.createImageData(N,N),rgba=im.data;
+const arr=()=>new Float32Array(N*N),nx=arr(),ny=arr(),nz=arr(),pat=arr(),grain=arr(),wipe=new Float32Array(2*N*N),height=arr(),ids=[];
+let seed=264;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const lut=Float32Array.from({length:65536},rand);
+function noise(x,y){let a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;a&=255;b&=255;let c=(a+1)&255,d=(b+1)&255;u*=u*(3-2*u);v*=v*(3-2*v);return (lut[a+b*256]*(1-u)+lut[c+b*256]*u)*(1-v)+(lut[a+d*256]*(1-u)+lut[c+d*256]*u)*v}
+function fb(x,y){let n=0;for(let k=0,w=.49;k<7;k++,w*=.57){n+=noise(x,y)*w;let q=x;x=1.68*x-1.24*y+11;y=1.24*q+1.68*y+32}return n}
+const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+function depth(x,y){
+ let u=Math.sqrt(x*x+.00048),v=Math.sqrt(y*y+.00048);
+ let d=Math.hypot(1.36-u,1.36-v)-1.405;
+ if(d<=0)return 0;
+ return .235*Math.sqrt(d)*(.94+.06*Math.cos(7*(x+y)))+.05*Math.sqrt(1-Math.exp(-36*d))
+}
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+ let x=(i-H)/H,y=(j-H)/H,h=depth(x,y);if(!h)continue;
+ let k=i+j*N;ids.push(k);height[k]=h*H;
+ let a=(depth(x-.002,y)-depth(x+.002,y))/.004,b=(depth(x,y-.002)-depth(x,y+.002))/.004;
+ let g=rand()-.5,m=fb(x*4+7,y*4+19),f=fb(x*35+m*3,y*35+m*4);
+ pat[k]=.61*m+.39*f+.065*g;grain[k]=g*.13+(f-.54)*.46;
+ a+=g*.023;b+=(rand()-.5)*.024;let l=1/Math.hypot(a,b,1);nx[k]=a*l;ny[k]=b*l;nz[k]=l;rgba[4*k+3]=255
+}
+const pixels=Int32Array.from(ids);let t=0,spin=0,last=0,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,prev=null;
+const btn=document.querySelector('button');function label(){btn.textContent=paused?'▷':'Ⅱ';btn.setAttribute('aria-label',paused?'Resume rotation':'Pause rotation')}label();btn.onclick=()=>{paused=!paused;label()};
+function brush(x,y){
+ let radius=H*.195;
+ for(let j=Math.max(0,Math.floor(y-radius));j<Math.min(N,y+radius);j++)for(let i=Math.max(0,Math.floor(x-radius));i<Math.min(N,x+radius);i++){
+ let k=i+j*N;let key=hit[k];if(key<0)continue;
+ let d=((x-i)**2+(y-j)**2)/(radius*radius);
+ wipe[key]=Math.max(wipe[key],1.3*smooth((1-d)*1.17))
+ }}
+function touch(e){
+ let r=canvas.getBoundingClientRect(),x=H+(e.clientX-r.left)/r.width*720-S,y=H+(e.clientY-r.top)/r.height*720-S;
+ canvas.style.cursor=x>=0&&x<N&&y>=0&&y<N&&hit[Math.floor(y)*N+Math.floor(x)]>=0?'crosshair':'default';
+ if(prev){let steps=Math.min(32,Math.ceil(Math.hypot(x-prev[0],y-prev[1])/12));for(let i=1;i<steps;i++)brush(prev[0]+(x-prev[0])*i/steps,prev[1]+(y-prev[1])*i/steps)}
+ brush(x,y);prev=[x,y]
+}
+canvas.onpointermove=touch;canvas.onpointerdown=e=>{prev=null;touch(e)};canvas.onpointerleave=canvas.onpointercancel=()=>prev=null;
+canvas.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wipe.fill(1.18)}};
+const hit=new Int32Array(N*N).fill(-1),zbuf=arr();
+function frame(ms){
+ requestAnimationFrame(frame);if(ms-last<33||document.hidden)return;
+ let dt=Math.min(.16,(ms-last)/1000);last=ms;t+=dt;if(!paused)spin+=dt;
+ let yaw=spin*Math.PI/12,sy=Math.sin(yaw),c=Math.cos(yaw),age=smooth((t-.6)/8.5);
+ hit.fill(-1);zbuf.fill(-1000);rgba.fill(0);
+ for(let z=0;z<pixels.length;z++){
+ let k=pixels[z],u=k%N,row=k-u;
+ for(let face=0;face<2;face++){
+ let sign=1-2*face,key=k+face*N*N;
+ wipe[key]=Math.max(0,wipe[key]-dt*.119);
+ let h=sign*height[k],X=H+(u-H)*c+h*sy,Z=h*c-(u-H)*sy;
+ let left=height[k-1]?sign*height[k-1]:0,right=height[k+1]?sign*height[k+1]:0;
+ let L=X-c+(left-h)*sy,R=X+c+(right-h)*sy;
+ let lz=Z+sy+(left-h)*c,rz=Z-sy+(right-h)*c;
+ let start=Math.ceil(Math.min(X,L)),end=Math.floor(Math.max(X,L));
+ for(let d=start;d<=end;d++){
+ let w=(d-L)/(X-L||1),q=row+d,depthZ=lz+w*(Z-lz);
+ if(depthZ>zbuf[q]){hit[q]=w<.5&&left?key-1:key;zbuf[q]=depthZ}
+ }
+ if(!right)for(let d=Math.ceil(Math.min(X,R));d<=Math.floor(Math.max(X,R));d++){
+ let q=row+d,depthZ=Z+(d-X)/(R-X||1)*(rz-Z);
+ if(depthZ>zbuf[q]){hit[q]=key;zbuf[q]=depthZ}
+ }
+ }}
+ for(let q=0;q<hit.length;q++){
+ let key=hit[q];if(key<0)continue;
+ let k=key%(N*N),sign=key===k?1:-1,i=q*4;rgba[i+3]=255;
+ let x=nx[k]*c+sign*nz[k]*sy,y=ny[k];
+ let p=pat[k],g=grain[k],ox=smooth((p-.52)*4+age*1.95-.91-wipe[key]*1.85);
+ let light=.74-.33*x-.43*y+.08*nz[k];
+ let env=x*.91-y*.42,strip=1/(1+220*(env+.29)**2)+.68/(1+550*(env-.48)**2);
+ let spec=(.48*smooth(wipe[key])/(1+65*(x+y*.48-.09)**2)+strip*.77+.17/(1+100*(y+.57)**2))*(1-.89*ox);
+ let dark=.18/(1+50*(env-.16)**2);
+ let metal=light-dark+g*.47,verd=light+g*1.55+(p-.57)*.81;
+ rgba[i]=(181*metal+18)*(1-ox)+(86*verd+3)*ox+spec*226;
+ rgba[i+1]=(99*metal+11)*(1-ox)+(145*verd+12)*ox+spec*214;
+ rgba[i+2]=(55*metal+8)*(1-ox)+(132*verd+9)*ox+spec*191
+ }
+ tc.putImageData(im,0,0);ctx.clearRect(0,0,720,720);ctx.save();ctx.translate(S,S);ctx.drawImage(tile,-H,-H);ctx.restore()
+}
+requestAnimationFrame(frame)
+</script></html>

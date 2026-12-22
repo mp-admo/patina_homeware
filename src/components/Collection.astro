@@ -1,62 +1,389 @@
 ---
-import ProductCard from './ProductCard.astro';
-import ProductDialog from './ProductDialog.astro';
-import data from '../data/products.json';
-import type { Product } from '../types/product';
+import FavoriteButton from './FavoriteButton.astro';
+import { collectionPieces, pieces, type Piece } from '../data/gallery';
 
-const products = data.items as Product[];
+interface Props {
+  savedOnly?: boolean;
+}
+
+const { savedOnly = false } = Astro.props;
+const title = savedOnly ? 'Your Finds' : 'Collection';
+const featuredIds = new Set(collectionPieces.map((piece) => piece.id));
+const items: (Piece & { imageWidth?: number; imageHeight?: number })[] = savedOnly
+  ? [...collectionPieces, ...pieces.filter((piece) => !featuredIds.has(piece.id))]
+  : collectionPieces;
+
+const layouts = [
+  { size: 'desktop', options: [2, 3, 4], initialColumns: 3 },
+  { size: 'mobile', options: [1, 2], initialColumns: 1 },
+] as const;
 ---
 
-<section class="section collection" id="collection">
-  <div class="wrap">
-    <div class="section__head reveal">
-      <p class="eyebrow">The collection</p>
-      <h2 class="title">New <em>arrivals</em></h2>
-      <p class="lead">
-        Every piece is one of a kind. If something catches your eye, inquire early.
-      </p>
-    </div>
-
-    <ul class="collection__grid">
-      {
-        products.map((product) => (
-          <li class="collection__item reveal">
-            <ProductCard product={product} />
-          </li>
-        ))
-      }
-    </ul>
+<section class="collection wrap" id="collection" aria-labelledby="collection-title" data-columns="3" data-mobile-columns="1" data-saved-only={savedOnly ? 'true' : undefined}>
+  <div class="collection__header">
+    <h3 class="collection__heading" id="collection-title" tabindex={savedOnly ? -1 : undefined}>{title}</h3>
+    {layouts.map(({ size, options, initialColumns }) => (
+      <div class="collection__controls" data-layout={size} role="group" aria-label="Collection grid layout" hidden>
+        {options.map((columns) => {
+          const rows = Math.max(2, columns);
+          const size = 17;
+          const gap = 1.8;
+          const cell = (size - (rows - 1) * gap) / rows;
+          const startX = (24 - (columns * cell + (columns - 1) * gap)) / 2;
+          const startY = (24 - size) / 2;
+          return (
+            <button
+              type="button"
+              class="collection__toggle"
+              data-grid-columns={columns}
+              aria-label={columns === 1 ? 'Show one column' : `Show ${columns} columns`}
+              aria-pressed={columns === initialColumns}
+              aria-controls="collection-grid"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                {Array.from({ length: columns * rows }, (_, index) => (
+                  <rect
+                    x={startX + (index % columns) * (cell + gap)}
+                    y={startY + Math.floor(index / columns) * (cell + gap)}
+                    width={cell}
+                    height={cell}
+                  />
+                ))}
+              </svg>
+            </button>
+          );
+        })}
+      </div>
+    ))}
   </div>
-
-  {products.map((product) => <ProductDialog product={product} />)}
+  <ul class="collection__grid" id="collection-grid">
+    {
+      items.map((item) => (
+        <li class="collection__item" data-piece-id={item.id} hidden={savedOnly}>
+          <article class="collection-card">
+            <a class="collection-card__link" href={`/collection/${item.id}`}>
+              {item.image && (
+                <div class="collection-card__image-wrap">
+                  <img class="collection-card__image" src={item.image} alt={item.name} width={item.imageWidth} height={item.imageHeight} loading="lazy" />
+                </div>
+              )}
+              <div class="collection-card__details">
+                <p class="collection-card__status">{item.condition}</p>
+                <h2 class="collection-card__name">{item.name}</h2>
+                <p class="collection-card__price">{item.sold ? 'Sold' : item.price ? `$${item.price.toLocaleString('en-US')}` : 'Price on request'}</p>
+              </div>
+            </a>
+            <div class="collection-card__favorite">
+              <FavoriteButton id={item.id} name={item.name} />
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+  {savedOnly && (
+    <div class="collection__inquiry" data-finds-inquiry-wrap hidden>
+      <a class="btn btn--solid" href="/inquire" data-finds-inquiry>
+        Inquire about my finds
+      </a>
+    </div>
+  )}
+  {savedOnly && (
+    <div class="collection__empty" data-empty-finds hidden>
+      <p>No finds saved yet. Tap the star on a piece to save it here.</p>
+    </div>
+  )}
+  {savedOnly && <noscript><p>Enable JavaScript to see the pieces saved in this browser.</p></noscript>}
+  <p class="visually-hidden" data-save-feedback role="status"></p>
 </section>
 
 <script>
-  import '../scripts/product';
+  import { watchFinds } from '../scripts/finds';
+
+  const collection = document.querySelector<HTMLElement>('#collection[data-columns]');
+  collection?.querySelectorAll<HTMLElement>('[data-layout]').forEach((controls) => {
+    const buttons = controls.querySelectorAll<HTMLButtonElement>('[data-grid-columns]');
+    const preference = controls.dataset.layout === 'mobile' ? 'mobileColumns' : 'columns';
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        collection.dataset[preference] = button.dataset.gridColumns;
+        buttons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+      });
+    });
+    controls.hidden = false;
+  });
+
+  if (collection?.dataset.savedOnly === 'true') {
+    const cards = Array.from(collection.querySelectorAll<HTMLElement>('[data-piece-id]'));
+    const controls = collection.querySelectorAll<HTMLElement>('[data-layout]');
+    const empty = collection.querySelector<HTMLElement>('[data-empty-finds]');
+    const heading = collection.querySelector<HTMLElement>('#collection-title');
+    const inquiryWrap = collection.querySelector<HTMLElement>('[data-finds-inquiry-wrap]');
+    const inquiry = inquiryWrap?.querySelector<HTMLAnchorElement>('[data-finds-inquiry]');
+    watchFinds((saved) => {
+      const focusedCard = cards.find((card) => card.contains(document.activeElement));
+      for (const card of cards) {
+        card.hidden = !saved.has(card.dataset.pieceId ?? '');
+      }
+      const firstVisible = cards.find((card) => !card.hidden);
+      const emptyList = !firstVisible;
+      controls.forEach((group) => { group.hidden = emptyList; });
+      if (empty) empty.hidden = !emptyList;
+      if (inquiryWrap && inquiry) {
+        inquiryWrap.hidden = emptyList;
+        const query = new URLSearchParams({ from: 'finds' });
+        for (const card of cards) {
+          if (!card.hidden && card.dataset.pieceId) query.append('piece', card.dataset.pieceId);
+        }
+        inquiry.href = `/inquire?${query}`;
+      }
+
+      if (focusedCard?.hidden) {
+        const next = firstVisible?.querySelector<HTMLButtonElement>('[data-find-id]');
+        (next ?? heading)?.focus();
+      }
+    });
+  }
 </script>
 
 <style>
+  .collection {
+    padding-block: 2rem 20rem;
+  }
+
+  .collection[data-saved-only='true'] {
+    padding-block-start: 8rem;
+  }
+
+  .collection__inquiry {
+    margin-top: 3.2rem;
+  }
+
+  .collection__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+  }
+
+  .collection__heading {
+    color: var(--color-text);
+  }
+
+  .collection__controls[data-layout='desktop']:not([hidden]) {
+    display: flex;
+  }
+
+  .collection__controls {
+    gap: 0.4rem;
+  }
+
+  .collection__controls[data-layout='mobile'] {
+    display: none;
+  }
+
+  .collection__toggle {
+    display: grid;
+    width: 4.4rem;
+    height: 4.4rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+  }
+
+  .collection__toggle:hover {
+    color: var(--color-text);
+  }
+
+  .collection__toggle[aria-pressed='true'] {
+    color: var(--color-verdigris);
+  }
+
+  .collection__toggle svg {
+    width: 2rem;
+    height: 2rem;
+  }
+
   .collection__grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px);
+    grid-template-columns: repeat(var(--collection-columns, 3), minmax(0, 1fr));
+    gap: 2rem;
   }
 
-  @media (max-width: 1100px) {
-    .collection__grid {
-      grid-template-columns: repeat(3, 1fr);
+  .collection[data-columns='2'] {
+    --collection-columns: 2;
+  }
+
+  .collection[data-columns='4'] {
+    --collection-columns: 4;
+  }
+
+  .collection__item {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .collection-card {
+    position: relative;
+  }
+
+  .collection-card__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .collection-card__image-wrap {
+    line-height: 0;
+  }
+
+  .collection-card__image {
+    width: 100%;
+    height: auto;
+  }
+
+  .collection-card__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 11rem;
+    padding: 0.5rem clamp(1.2rem, 4.4cqi, 2rem) 2rem;
+    background: var(--color-card);
+  }
+
+  .collection-card__status,
+  .collection-card__price {
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+    font-size: clamp(var(--text-caption), 3.09cqi, 1.7rem);
+    font-weight: 400;
+    letter-spacing: 0.05rem;
+    line-height: 1.5;
+  }
+
+  .collection-card__name {
+    margin: auto 0 0;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: clamp(var(--text-p1), 4.85cqi, 2.8rem);
+    font-weight: 400;
+    letter-spacing: 0.05rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .collection-card__price {
+    font-size: clamp(1.3rem, 3.53cqi, var(--text-lead));
+  }
+
+  @media (width > 48rem) {
+    .collection[data-columns='4'] .collection-card__details {
+      gap: 0.35rem;
+      min-height: 9.6rem;
+      padding-block: 1.1rem 1.5rem;
+    }
+
+    .collection[data-columns='2'] .collection-card__details {
+      gap: 0.45rem;
+      min-height: 11.6rem;
+      padding-block: 0.7rem 2.2rem;
+    }
+
+    .collection[data-columns='2'] .collection-card__status {
+      font-size: clamp(var(--text-caption), 3.09cqi, 1.5rem);
+    }
+
+    .collection[data-columns='2'] .collection-card__name {
+      font-size: clamp(var(--text-p1), 4.85cqi, var(--text-h4));
+    }
+
+    .collection[data-columns='2'] .collection-card__price {
+      font-size: clamp(1.3rem, 3.53cqi, 1.7rem);
     }
   }
 
-  @media (max-width: 800px) {
-    .collection__grid {
-      grid-template-columns: repeat(2, 1fr);
+  .collection-card__favorite {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+  }
+
+  @media (max-width: 70rem) {
+    .collection {
+      padding-bottom: 12rem;
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 48rem) {
+    .collection__inquiry .btn {
+      width: 100%;
+    }
+
+    .collection {
+      padding-bottom: 8rem;
+    }
+
+    .collection[data-saved-only='true'] {
+      padding-block-start: 4.8rem;
+    }
+
+    .collection__controls[data-layout='desktop']:not([hidden]) {
+      display: none;
+    }
+
+    .collection__controls[data-layout='mobile']:not([hidden]) {
+      display: flex;
+    }
+
     .collection__grid {
       grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .collection[data-mobile-columns='2'] .collection__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.4rem;
+    }
+
+    .collection[data-mobile-columns='2'] .collection-card__favorite {
+      top: 1rem;
+      right: 1rem;
+    }
+
+    .collection-card__details {
+      justify-content: flex-end;
+      min-height: 10rem;
+      padding-block: 1.2rem 1.6rem;
+    }
+
+    .collection-card__name {
+      margin: 0;
+    }
+
+    .collection[data-mobile-columns='2'] .collection-card__details {
+      gap: 0.3rem;
+      min-height: 7.6rem;
+      padding: 0.9rem clamp(0.7rem, 5cqi, 1.4rem) 1.2rem;
+    }
+
+    .collection[data-mobile-columns='2'] .collection-card__status {
+      font-size: clamp(1rem, 6.8cqi, 1.3rem);
+    }
+
+    .collection[data-mobile-columns='2'] .collection-card__name {
+      overflow: hidden;
+      font-size: clamp(1.05rem, 8.3cqi, 1.7rem);
+      letter-spacing: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .collection[data-mobile-columns='2'] .collection-card__price {
+      font-size: clamp(var(--text-label), 7.2cqi, var(--text-p2));
     }
   }
 </style>

@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/gallery/TopBar.astro';
+import Collection from '../components/Collection.astro';
+import SiteFooter from '../components/gallery/SiteFooter.astro';
+---
+
+<Layout title="Your Finds — Patina Homeware" noindex>
+  <TopBar />
+  <main>
+    <Collection savedOnly />
+  </main>
+  <SiteFooter />
+</Layout>

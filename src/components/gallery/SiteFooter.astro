@@ -1,48 +1,42 @@
 ---
 import { site } from '../../config';
-
-const year = new Date().getFullYear();
 ---
 
 <footer class="colophon">
   <div class="wrap">
     <div class="colophon__columns">
-      <p class="colophon__statement">Luxury doesn’t have to be new.</p>
+      <h3 class="colophon__statement">Design worth keeping.</h3>
 
       <nav class="colophon__column" aria-label="Footer">
         <h2 class="colophon__heading">Explore</h2>
         <a class="colophon__link" href="/#collection">The collection</a>
         <a class="colophon__link" href="/#about">About Patina</a>
-        <button class="colophon__link colophon__button" type="button" data-inquire>Inquire</button>
+        <a class="colophon__link" href="/inquire">Inquire</a>
       </nav>
 
       <div class="colophon__column">
         <h2 class="colophon__heading">Contact</h2>
         <a class="colophon__link" href={`tel:${site.phoneRaw}`}>{site.phone}</a>
-        <a class="colophon__link" href={`sms:${site.phoneRaw}`} data-text-us data-phone={site.phoneRaw}>Text us</a>
         <a class="colophon__link" href={`mailto:${site.email}`}>{site.email}</a>
         <a class="colophon__link" href={site.instagramUrl}>Instagram</a>
       </div>
 
-      <div class="colophon__column">
-        <h2 class="colophon__heading">Visit</h2>
-        <p>Boston, Massachusetts</p>
-        <p>{site.hours}</p>
+      <div class="colophon__column colophon__delivery">
+        <h2 class="colophon__heading">Delivery</h2>
+        <p>Delivery options and fees depend on your location. Contact us for a quote.</p>
       </div>
     </div>
 
-    <p class="colophon__wordmark" aria-hidden="true">PATINA</p>
+    <div class="colophon__wordmark" aria-hidden="true"></div>
 
-    <div class="colophon__bottom">
-      <p>© {year} {site.name}</p>
-      <p>Curated premium furniture</p>
-    </div>
+    <p class="colophon__bottom">© 2026 Patina Homeware | US</p>
   </div>
 </footer>
 
 <style>
   .colophon {
-    padding-block: clamp(56px, 7vw, 96px) 32px;
+    --colophon-spacing: clamp(8rem, 12vw, 16rem);
+    padding-block: clamp(5.6rem, 7vw, 9.6rem) var(--colophon-spacing);
     background: var(--color-verdigris);
     color: var(--color-ivory);
   }
@@ -54,10 +48,7 @@ const year = new Date().getFullYear();
   }
 
   .colophon__statement {
-    max-width: 14ch;
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 2.8vw, 2.6rem);
-    line-height: 1.12;
+    max-width: 18ch;
   }
 
   .colophon__column {
@@ -65,13 +56,13 @@ const year = new Date().getFullYear();
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    font-size: 0.86rem;
+    font-size: var(--text-p2);
   }
 
   .colophon__heading {
     margin-bottom: 8px;
     font-family: var(--font-ui);
-    font-size: 0.64rem;
+    font-size: var(--text-label);
     font-weight: 500;
     letter-spacing: 0.24em;
     text-transform: uppercase;
@@ -87,44 +78,52 @@ const year = new Date().getFullYear();
     text-underline-offset: 4px;
   }
 
-  .colophon__button {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
   .colophon__link:focus-visible {
     outline-color: var(--color-ivory);
   }
 
   .colophon__wordmark {
-    margin-top: clamp(56px, 8vw, 112px);
-    font-family: var(--font-display);
-    /* Scales with the screen and stops growing once the content reaches full width */
-    font-size: min(24vw, 21rem);
-    line-height: 0.8;
-    text-align: center;
+    width: min(56.667%, 63.47rem);
+    aspect-ratio: 528 / 100;
+    margin-top: var(--colophon-spacing);
+    margin-inline: auto;
+    background: currentColor;
+    mask: url('/patina_logo.svg') center / contain no-repeat;
   }
 
   .colophon__bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin-top: 40px;
-    padding-top: 24px;
-    border-top: 1px solid var(--color-line-light);
-    font-size: 0.72rem;
+    margin-top: 6rem;
+    font-size: var(--text-caption);
     letter-spacing: 0.08em;
+    text-align: center;
   }
 
   @media (max-width: 860px) {
     .colophon__columns {
-      grid-template-columns: auto 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .colophon__statement {
       grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .colophon {
+      --colophon-spacing: 6.4rem;
+    }
+
+    .colophon__columns {
+      gap: 2.4rem 1.6rem;
+    }
+
+    .colophon__statement {
+      margin-bottom: 3.6rem;
+    }
+
+    .colophon__delivery {
+      grid-column: 1 / -1;
+      margin-top: 2.4rem;
     }
   }
 </style>

@@ -1,0 +1,170 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/gallery/TopBar.astro';
+import SiteFooter from '../components/gallery/SiteFooter.astro';
+import InquiryForm from '../components/InquiryForm.astro';
+import { pieces } from '../data/gallery';
+import { site } from '../config';
+---
+
+<Layout title="Inquire — Patina Homeware" noindex>
+  <TopBar />
+
+  <main class="inquiry wrap">
+    <div class="inquiry__layout">
+      <header class="inquiry__intro">
+        <a class="inquiry__back section-tag" href="/#collection" data-inquiry-back>← The collection</a>
+        <h2 data-inquiry-heading>Tell us what you’re looking for.</h2>
+        <ul class="inquiry__pieces" data-inquiry-pieces hidden>
+          {pieces.map((piece) => (
+            <li class="inquiry__piece" data-inquiry-piece={piece.id} hidden>
+              <a href={`/collection/${piece.id}`}>
+                {piece.image && <img src={piece.image} alt="" loading="lazy" />}
+                <span data-piece-name>{piece.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="inquiry__contact">Prefer to call? <a href={`tel:${site.phoneRaw}`}>{site.phone}</a></p>
+      </header>
+
+      <div class="inquiry__panel">
+        <InquiryForm idPrefix="page-inquiry" />
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+</Layout>
+
+<script>
+  import '../scripts/inquiry';
+
+  const query = new URLSearchParams(location.search);
+  const requested = new Set(query.getAll('piece'));
+  const fromFinds = query.get('from') === 'finds';
+  const list = document.querySelector<HTMLElement>('[data-inquiry-pieces]');
+  const heading = document.querySelector<HTMLElement>('[data-inquiry-heading]');
+  const back = document.querySelector<HTMLAnchorElement>('[data-inquiry-back]');
+  const form = document.querySelector<HTMLFormElement>('[data-inquiry-form]');
+  const selected: string[] = [];
+  let firstPieceLink = '';
+
+  list?.querySelectorAll<HTMLElement>('[data-inquiry-piece]').forEach((piece) => {
+    if (!requested.has(piece.dataset.inquiryPiece ?? '')) return;
+    const name = piece.querySelector('[data-piece-name]')?.textContent?.trim();
+    if (!name) return;
+    selected.push(name);
+    firstPieceLink ||= piece.querySelector<HTMLAnchorElement>('a')?.href ?? '';
+    piece.hidden = false;
+  });
+
+  if (fromFinds && back) {
+    back.href = '/your-finds';
+    back.textContent = '← Your Finds';
+  } else if (firstPieceLink && back) {
+    back.href = firstPieceLink;
+    back.textContent = '← Back to the piece';
+  }
+
+  if (selected.length && list && heading && form) {
+    list.hidden = false;
+    heading.textContent = fromFinds || selected.length > 1 ? 'Inquire about my finds' : 'Inquire about this piece';
+    const item = form.querySelector<HTMLInputElement>('[name="item"]');
+    const message = form.querySelector<HTMLTextAreaElement>('[name="message"]');
+    if (item) item.value = selected.join(', ');
+    if (message) {
+      message.required = false;
+      message.placeholder = selected.length > 1 ? 'What would you like to know about these pieces?' : 'Is it still available? Can you deliver?';
+    }
+  }
+</script>
+
+<style>
+  .inquiry {
+    padding-block: 12rem clamp(8rem, 11vw, 16rem);
+  }
+
+  .inquiry__back {
+    display: inline-block;
+    margin-bottom: 3.2rem;
+    text-decoration: none;
+  }
+
+  .inquiry__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(4.8rem, 10vw, 16rem);
+  }
+
+  .inquiry__intro h2 {
+    text-wrap: balance;
+  }
+
+  .inquiry__pieces:not([hidden]) {
+    display: grid;
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .inquiry__piece > a {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding-top: 2rem;
+    border-top: 0.1rem solid var(--color-line);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .inquiry__piece img {
+    flex: none;
+    width: 7.2rem;
+    height: auto;
+  }
+
+  .inquiry__contact {
+    margin-top: 2.4rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-p2);
+  }
+
+  .inquiry__contact a {
+    text-decoration: none;
+  }
+
+  .inquiry__panel {
+    padding: clamp(2.4rem, 4vw, 4.8rem);
+    border: 0.1rem solid var(--color-line);
+    background: var(--color-ivory);
+  }
+
+  @media (max-width: 48rem) {
+    .inquiry {
+      padding-block: 6rem 6.4rem;
+    }
+
+    .inquiry__back {
+      margin-bottom: 2.4rem;
+    }
+
+    .inquiry__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3.2rem;
+    }
+
+    .inquiry__pieces:not([hidden]) {
+      margin-top: 3.2rem;
+      gap: 1.6rem;
+    }
+
+    .inquiry__piece > a {
+      padding-top: 1.6rem;
+    }
+
+    .inquiry__panel {
+      padding: 1.6rem;
+    }
+  }
+</style>

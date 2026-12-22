@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/gallery/TopBar.astro';
+import GalleryFeed from '../components/gallery/GalleryFeed.astro';
+import GalleryCatalog from '../components/gallery/GalleryCatalog.astro';
+import GalleryExhibition from '../components/gallery/GalleryExhibition.astro';
+
+const views = [
+  { id: '1', label: '1 · Feed', Gallery: GalleryFeed },
+  { id: '2', label: '2 · Catalogue', Gallery: GalleryCatalog },
+  { id: '3', label: '3 · Exhibition', Gallery: GalleryExhibition },
+];
+---
+
+<Layout title="Collection examples — Patina Homeware" noindex>
+  <TopBar />
+
+  <main class="example" data-example-gallery data-view="1">
+    <div class="wrap">
+      <div class="example__bar">
+        <h1 class="example__heading">The collection</h1>
+        <div class="example__switch" role="group" aria-label="Gallery layout">
+          {views.map(({ id, label }) => (
+            <button type="button" class="example__option" data-view-button={id} aria-pressed={id === '1'}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {views.map(({ id, Gallery }) => (
+        <div data-view-panel={id} hidden={id !== '1'}>
+          <Gallery />
+        </div>
+      ))}
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-example-gallery]');
+  const buttons = gallery?.querySelectorAll<HTMLButtonElement>('[data-view-button]');
+  const panels = gallery?.querySelectorAll<HTMLElement>('[data-view-panel]');
+
+  function show(view: string): void {
+    if (!gallery || !buttons || !panels) return;
+    gallery.dataset.view = view;
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.viewPanel !== view;
+    });
+    buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.viewButton === view));
+    });
+  }
+
+  buttons?.forEach((button) => {
+    button.addEventListener('click', () => {
+      const view = button.dataset.viewButton ?? '1';
+      show(view);
+      const url = new URL(location.href);
+      url.searchParams.set('view', view);
+      history.replaceState(null, '', url);
+    });
+  });
+
+  const requested = new URLSearchParams(location.search).get('view');
+  if (requested && ['1', '2', '3'].includes(requested)) show(requested);
+</script>
+
+<style>
+  .example {
+    min-height: calc(100vh - var(--header-height));
+    padding-block: 2.4rem 7.2rem;
+    background: var(--color-page);
+  }
+
+  .example[data-view='3'] {
+    background: #090908;
+    color: #fff;
+  }
+
+  .example__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem 3.2rem;
+    margin-bottom: 4rem;
+  }
+
+  .example__heading {
+    font-size: 2.56rem;
+  }
+
+  .example__switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 2.4rem;
+  }
+
+  .example__option {
+    padding: 1rem 0;
+    border: 0;
+    border-bottom: 0.1rem solid transparent;
+    background: none;
+    font-size: 1.088rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  .example__option[aria-pressed='true'] {
+    border-bottom-color: currentColor;
+    opacity: 1;
+  }
+</style>

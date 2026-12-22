@@ -1,0 +1,80 @@
+---
+interface Props {
+  id: string;
+  name: string;
+}
+
+const { id, name } = Astro.props;
+---
+
+<button class="favorite-button" type="button" data-find-id={id} aria-label={`Save ${name}`} aria-pressed="false" hidden>
+  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+    <path
+      d="M9 1.875C10.05 6 12 7.95 16.125 9C12 10.05 10.05 12 9 16.125C7.95 12 6 10.05 1.875 9C6 7.95 7.95 6 9 1.875Z"
+      stroke="currentColor"
+      stroke-width="1.3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</button>
+
+<script>
+  import { toggleFind, watchFinds } from '../scripts/finds';
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-find-id]');
+  const feedback = document.querySelector<HTMLElement>('[data-save-feedback]');
+
+  watchFinds((ids) => {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(ids.has(button.dataset.findId ?? '')));
+    }
+  });
+
+  for (const button of buttons) {
+    const id = button.dataset.findId;
+    if (!id) continue;
+
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (!toggleFind(id) && feedback) {
+        feedback.textContent = 'This browser could not persist your saved finds.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .favorite-button {
+    width: var(--favorite-button-size, 4rem);
+    height: var(--favorite-button-size, 4rem);
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--favorite-button-background, var(--color-favorite));
+    color: var(--color-text);
+  }
+
+  .favorite-button:not([hidden]) {
+    display: grid;
+  }
+
+  .favorite-button svg {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .favorite-button[aria-pressed='true'] {
+    color: var(--color-verdigris);
+  }
+
+  .favorite-button[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+
+  .favorite-button:focus-visible {
+    outline: 0.2rem solid var(--color-text);
+    outline-offset: 0.3rem;
+  }
+</style>
