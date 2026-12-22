@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopBar from '../components/gallery/TopBar.astro';
+import SiteFooter from '../components/gallery/SiteFooter.astro';
+import StorefrontHero from '../components/StorefrontHero.astro';
+import Collection from '../components/Collection.astro';
+---
+
+<Layout title="Giving — Patina Homeware" noindex>
+  <TopBar />
+
+  <main>
+    <StorefrontHero
+      showMark={false}
+      showCollectionLink={false}
+      brand="Giving"
+      title="Good things deserve a second life."
+      subtitle="At Patina Homeware, we believe that well-made things should stay in use. We offer these pieces free of charge to support our community, reduce waste, and help good things find new homes."
+      caption="Everything here is free. Simply get in touch to arrange pickup."
+    />
+    <Collection />
+  </main>
+
+  <SiteFooter />
+</Layout>
