@@ -7,6 +7,7 @@ interface Props {
   title?: string;
   subtitle?: string;
   caption?: string;
+  captionHref?: string;
   showCollectionLink?: boolean;
 }
 
@@ -16,9 +17,11 @@ const {
   title = 'Design worth keeping.',
   subtitle = 'Curated pre-owned designer furniture.',
   caption,
+  captionHref,
   showCollectionLink = true,
 } = Astro.props;
-const Action = caption ? 'p' : 'a';
+const actionHref = caption ? captionHref : '#collection';
+const Action = actionHref ? 'a' : 'p';
 ---
 
 <section class:list={['home__hero', 'wrap', { 'home__hero--text-only': !showMark }]} aria-labelledby="hero-title">
@@ -26,7 +29,7 @@ const Action = caption ? 'p' : 'a';
     <p class="home__brand">{brand}</p>
     <h1 class="home__title" id="hero-title">{title}</h1>
     <p class="home__subtitle">{subtitle}</p>
-    {(caption || showCollectionLink) && <Action class="home__cta" href={caption ? undefined : '#collection'}>
+    {(caption || showCollectionLink) && <Action class="home__cta" href={actionHref}>
       <svg class="home__cta-star" viewBox="0 0 18 18" fill="none" aria-hidden="true">
         <path
           d="M9 1.875C10.05 6 12 7.95 16.125 9C12 10.05 10.05 12 9 16.125C7.95 12 6 10.05 1.875 9C6 7.95 7.95 6 9 1.875Z"
