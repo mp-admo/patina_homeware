@@ -149,7 +149,7 @@ const layouts = [
 
 <style>
   .collection {
-    padding-block: 2rem 20rem;
+    padding-block: 2rem clamp(7.2rem, 10vw, 13.6rem);
   }
 
   .collection[data-saved-only='true'] {
@@ -312,19 +312,13 @@ const layouts = [
     right: 2rem;
   }
 
-  @media (max-width: 70rem) {
-    .collection {
-      padding-bottom: 12rem;
-    }
-  }
-
   @media (max-width: 48rem) {
     .collection__inquiry .btn {
       width: 100%;
     }
 
     .collection {
-      padding-bottom: 8rem;
+      padding-bottom: 5.6rem;
     }
 
     .collection[data-saved-only='true'] {

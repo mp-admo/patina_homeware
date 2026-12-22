@@ -28,7 +28,8 @@ export function watchFinds(render: (ids: ReadonlySet<string>) => void): void {
 
 export function toggleFind(id: string): boolean {
   readFinds();
-  if (!saved.delete(id)) saved.add(id);
+  const removed = saved.delete(id);
+  if (!removed) saved.add(id);
 
   if (storageAvailable) {
     try {
@@ -38,5 +39,6 @@ export function toggleFind(id: string): boolean {
     }
   }
   window.dispatchEvent(new Event(changeEvent));
+  if (!removed) window.dispatchEvent(new Event('patina:find-added'));
   return storageAvailable;
 }

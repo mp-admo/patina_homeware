@@ -15,6 +15,10 @@ export interface Piece {
   story: string;
   /** Path inside /public. Without it a grey placeholder is shown. */
   image?: string;
+  /** Intrinsic size of the cover photo, used to reserve the mobile gallery height. */
+  imageWidth?: number;
+  imageHeight?: number;
+  additionalImages?: string[];
 }
 
 const piece = (
@@ -77,7 +81,9 @@ const samplePrices: Record<string, number> = {
 export const examplePieces: Piece[] = listed.map((item) => ({
   ...item,
   price: samplePrices[item.id],
-  image: photographed.has(item.id) ? `/products/${item.id}.jpg` : undefined,
+  ...(photographed.has(item.id)
+    ? { image: `/products/${item.id}.jpg`, imageWidth: 1000, imageHeight: 1250 }
+    : {}),
 }));
 
 interface CollectionPiece extends Piece {
@@ -101,6 +107,7 @@ const collectionListings: (Omit<CollectionPiece, 'sold' | 'condition' | 'imageWi
     dimensions: '46 W × 21 D × 34 H in',
     story: 'A three-drawer chest with curved sides, ornate pulls, and a scalloped apron.',
     image: '/chest_card.webp',
+    additionalImages: ['/chest_card_02.webp', '/chest_card_03.webp', '/chest_card_04.webp'],
   },
   {
     id: 'walnut-credenza',

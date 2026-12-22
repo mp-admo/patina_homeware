@@ -16,8 +16,12 @@ interface Props {
 }
 
 const { piece } = Astro.props;
+const coverRatio = piece.imageWidth && piece.imageHeight ? `${piece.imageWidth} / ${piece.imageHeight}` : '4 / 5';
 
-const shots = ['Front', 'Three-quarter', 'Material detail', 'Condition'];
+const shots = ['Front', 'Three-quarter', 'Material detail', 'Condition'].map((label, index) => ({
+  label,
+  image: index === 0 ? piece.image : piece.additionalImages?.[index - 1],
+}));
 const details = [
   { label: 'Condition', value: piece.condition },
   { label: 'Material', value: piece.material },
@@ -31,17 +35,24 @@ const details = [
 
   <main class="piece wrap">
     <div class="piece__layout">
-      <ul class="piece__photos">
-        {shots.map((shot, index) => (
-          <li>
-            {index === 0 && piece.image ? (
-              <Placeholder src={piece.image} alt={piece.name} />
-            ) : (
-              <Placeholder label={shot} />
-            )}
-          </li>
-        ))}
-      </ul>
+      <div class="piece__gallery" style={`--piece-cover-ratio: ${coverRatio}`}>
+        <ul class="piece__photos" id="piece-photos">
+          {shots.map((shot, index) => (
+            <li>
+              {shot.image ? (
+                <Placeholder src={shot.image} alt={index === 0 ? piece.name : `${piece.name}, photo ${index + 1}`} />
+              ) : (
+                <Placeholder label={shot.label} />
+              )}
+            </li>
+          ))}
+        </ul>
+        <div class="piece__dots" role="group" aria-label="Choose a product photo" hidden>
+          {shots.map((shot, index) => (
+            <button type="button" class="piece__dot" aria-label={shot.image ? `Photo ${index + 1}` : shot.label} aria-controls="piece-photos" aria-pressed={index === 0} />
+          ))}
+        </div>
+      </div>
 
       <div class="piece__info">
         <div class="piece__navigation">
@@ -123,6 +134,30 @@ const details = [
 
 <script>
   import { enableDialogClose } from '../../scripts/dialog';
+
+  const gallery = document.querySelector<HTMLElement>('.piece__gallery');
+  const track = gallery?.querySelector<HTMLElement>('.piece__photos');
+  const dots = gallery?.querySelector<HTMLElement>('.piece__dots');
+  if (track && dots) {
+    const buttons = Array.from(dots.querySelectorAll('button'));
+    const mobile = matchMedia('(max-width: 48rem)');
+    const syncDots = () => {
+      if (!mobile.matches || !track.clientWidth) return;
+      const current = Math.max(0, Math.min(buttons.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+      buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === current)));
+    };
+
+    buttons.forEach((button, index) => button.addEventListener('click', () => {
+      track.scrollTo({
+        left: track.clientWidth * index,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    }));
+    track.addEventListener('scroll', syncDots, { passive: true });
+    window.addEventListener('resize', syncDots);
+    dots.hidden = buttons.length < 2;
+    syncDots();
+  }
 
   const share = document.querySelector<HTMLButtonElement>('[data-share-piece]');
   const shareDialog = document.querySelector<HTMLDialogElement>('[data-share-dialog]');
@@ -236,6 +271,10 @@ const details = [
     gap: 12px;
   }
 
+  .piece__dots {
+    display: none;
+  }
+
   .piece__info {
     position: sticky;
     top: var(--topbar-height);
@@ -257,6 +296,8 @@ const details = [
   .piece__actions {
     --favorite-button-size: 4.4rem;
     --favorite-button-background: transparent;
+    --favorite-button-shadow: none;
+    --favorite-button-active-shadow: none;
     display: flex;
     flex: none;
     gap: 0.6rem;
@@ -428,6 +469,85 @@ const details = [
   }
 
   @media (max-width: 48rem) {
+    .piece__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .piece__gallery {
+      position: relative;
+      min-width: 0;
+      margin-inline: calc(-1 * var(--gutter));
+    }
+
+    .piece__photos {
+      display: flex;
+      gap: 0;
+      width: 100%;
+      /* Keep the cover height while fitting every slide without cropping it. */
+      aspect-ratio: var(--piece-cover-ratio);
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .piece__photos > li {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      flex: 0 0 100%;
+      place-items: center;
+      background: var(--color-page);
+      scroll-snap-align: start;
+    }
+
+    .piece__photos :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .piece__photos :global(span.placeholder) {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+    }
+
+    .piece__dots:not([hidden]) {
+      position: absolute;
+      bottom: 1.6rem;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      transform: translateX(-50%);
+    }
+
+    .piece__dot {
+      display: grid;
+      width: 1.4rem;
+      height: 2rem;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+    }
+
+    .piece__dot::before {
+      content: '';
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: #aaa9a5;
+    }
+
+    .piece__dot[aria-pressed='true']::before {
+      width: 0.8rem;
+      height: 0.8rem;
+      background: var(--color-text-muted);
+    }
+
     .piece__name {
       font-size: 2.8rem;
     }

@@ -49,6 +49,24 @@
   </div>
 </header>
 
+<script>
+  const findsIcon = document.querySelector<SVGElement>('.topbar__finds svg');
+
+  window.addEventListener('patina:find-added', () => {
+    if (!findsIcon || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    findsIcon.getAnimations().forEach((animation) => animation.cancel());
+    findsIcon.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-0.6rem)', offset: 0.4 },
+        { transform: 'translateY(0.1rem)', offset: 0.75 },
+        { transform: 'translateY(0)' },
+      ],
+      { duration: 450, easing: 'ease-out' },
+    );
+  });
+</script>
+
 <style>
   .topbar {
     position: sticky;

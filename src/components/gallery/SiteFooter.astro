@@ -31,12 +31,16 @@ import { site } from '../../config';
 
     <p class="colophon__bottom">© 2026 Patina Homeware | US</p>
   </div>
+  <div class="colophon__credit">
+    <span class="colophon__credit-icon" aria-hidden="true"></span>
+    <span>Designed by Dojotal</span>
+  </div>
 </footer>
 
 <style>
   .colophon {
     --colophon-spacing: clamp(8rem, 12vw, 16rem);
-    padding-block: clamp(5.6rem, 7vw, 9.6rem) var(--colophon-spacing);
+    padding-block-start: clamp(5.6rem, 7vw, 9.6rem);
     background: var(--color-verdigris);
     color: var(--color-ivory);
   }
@@ -98,6 +102,27 @@ import { site } from '../../config';
     text-align: center;
   }
 
+  .colophon__credit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    min-height: 6rem;
+    margin-top: var(--colophon-spacing);
+    padding: 1.6rem 2rem;
+    border-top: 0.1rem solid var(--color-ivory);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+  }
+
+  .colophon__credit-icon {
+    flex: none;
+    width: 1.6rem;
+    height: 1.8rem;
+    background: currentColor;
+    mask: url('/dojo_star_icon.svg') center / contain no-repeat;
+  }
+
   @media (max-width: 860px) {
     .colophon__columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -111,6 +136,10 @@ import { site } from '../../config';
   @media (max-width: 48rem) {
     .colophon {
       --colophon-spacing: 6.4rem;
+    }
+
+    .colophon__wordmark {
+      width: min(73.667%, 82.51rem);
     }
 
     .colophon__columns {

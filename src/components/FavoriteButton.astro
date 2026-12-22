@@ -36,6 +36,27 @@ const { id, name } = Astro.props;
     if (!id) continue;
 
     button.hidden = false;
+    let releaseTimer: number | undefined;
+    let pressStarted = 0;
+
+    button.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch') return;
+      window.clearTimeout(releaseTimer);
+      pressStarted = performance.now();
+      button.classList.add('is-touch-pressed');
+    });
+
+    button.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'touch') return;
+      const remaining = Math.max(0, 100 - (performance.now() - pressStarted));
+      releaseTimer = window.setTimeout(() => button.classList.remove('is-touch-pressed'), remaining);
+    });
+
+    button.addEventListener('pointercancel', () => {
+      window.clearTimeout(releaseTimer);
+      button.classList.remove('is-touch-pressed');
+    });
+
     button.addEventListener('click', () => {
       if (!toggleFind(id) && feedback) {
         feedback.textContent = 'This browser could not persist your saved finds.';
@@ -46,21 +67,54 @@ const { id, name } = Astro.props;
 
 <style>
   .favorite-button {
+    position: relative;
     width: var(--favorite-button-size, 4rem);
     height: var(--favorite-button-size, 4rem);
     padding: 0;
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: var(--favorite-button-background, var(--color-favorite));
+    background: transparent;
     color: var(--color-text);
+  }
+
+  .favorite-button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--favorite-button-background, var(--color-favorite));
+    box-shadow: var(--favorite-button-shadow, 0 0.2rem 0.5rem rgb(29 29 29 / 14%));
+    pointer-events: none;
   }
 
   .favorite-button:not([hidden]) {
     display: grid;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .favorite-button::before,
+    .favorite-button svg {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, fill 0.18s ease;
+    }
+
+    .favorite-button:active::before,
+    .favorite-button:active svg,
+    .favorite-button.is-touch-pressed::before,
+    .favorite-button.is-touch-pressed svg {
+      transform: scale(0.9);
+      transition-duration: 0.08s;
+    }
+  }
+
+  .favorite-button:active::before,
+  .favorite-button.is-touch-pressed::before {
+    box-shadow: var(--favorite-button-active-shadow, 0 0.05rem 0.15rem rgb(29 29 29 / 12%));
+  }
+
   .favorite-button svg {
+    position: relative;
+    pointer-events: none;
     width: 2.2rem;
     height: 2.2rem;
   }
